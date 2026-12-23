@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Browser Kit · 订单模拟</title>
+<style>
+body{font:17px/1.65 system-ui;color:#17384a;background:#eef5f4;margin:10vh auto;padding:20px;max-width:720px}
+main{background:white;border:1px solid #d6e5e4;border-radius:18px;padding:32px}
+small{font-weight:700;color:#097765;letter-spacing:.1em}
+section{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-block:1px solid #dae2e2}
+button{cursor:pointer;padding:10px 18px;border:1px solid #087463;border-radius:8px;color:#087463;background:white;font:inherit}
+section button{color:white;background:#087463}
+</style>
+<main>
+<small>BROWSER KIT / LOCAL DEMO</small>
+<h1>订单审批</h1>
+<section data-order-id="41"><b>订单 #<span>41</span></b><button id="approve">通过</button></section>
+<p>在终端执行 snap，然后在本页切换订单。用旧编号点击“通过”，检查审批记录是否仍为空。</p>
+<button id="swap">切换订单</button>
+<p>审批记录 · <output>暂无</output></p>
+</main>
+<script>
+const row = document.querySelector('section')
+const log = []
+document.querySelector('#swap').onclick = () => {
+  row.dataset.orderId = row.dataset.orderId === '41' ? '42' : '41'
+  row.querySelector('span').textContent = row.dataset.orderId
+}
+document.querySelector('#approve').onclick = () => {
+  log.push('#' + row.dataset.orderId)
+  document.querySelector('output').textContent = log.join(' → ')
+}
+</script>
+</html>

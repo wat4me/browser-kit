@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>采购工作台 · Browser Kit 示例</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#1a2940;font:17px/1.5 system-ui}body>header{display:flex;align-items:center;gap:14px;background:white;border-bottom:1px solid #dce3ee;padding:18px 4vw}
+header b{padding:5px 11px;background:#4f56bd;color:white;border-radius:9px}header small{margin-left:auto;color:#67778d}
+main{padding:26px 4vw}h1{font-size:29px;margin:0 0 18px}section{background:white;border:1px solid #dae1ef;border-radius:14px;overflow:hidden}
+.tools,nav{display:flex;align-items:center;gap:14px;padding:21px}nav{padding:0 20px;gap:20px;border-bottom:1px solid #e2e7ef}
+button,input,select{font:inherit;background:white;border:1px solid #d4dce9;padding:8px 14px;border-radius:7px;color:inherit}button{cursor:pointer}nav button,td button{border:none;color:#485a75}
+nav button{border-radius:0;padding:15px 3px}nav [aria-selected=true]{color:#4b51b8;border-bottom:3px solid #5259bf}
+[role=switch]{margin-left:auto;font-size:15px}[role=switch]:before{content:'○';margin-right:6px;color:#66778e}[role=switch][aria-checked=true]:before{content:'●';color:#0b937d}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:14px 23px;border-top:1px solid #e6eaf1}th{color:#67778d;font-size:15px;background:#f7f9fc}
+td span{background:#fff3dd;color:#976220;border-radius:6px;padding:5px 10px;font-size:14px}td button{color:#4b51b8;padding:6px 0}
+dialog{border:0;border-radius:14px;padding:26px;min-width:380px}dialog::backdrop{background:#15294466}dialog button:last-child{background:#5259bf;color:white}
+</style>
+<header><b>P</b>采购中心<small>本地演示环境</small></header>
+<main><h1>采购申请</h1><section>
+<nav role="tablist"><button role="tab" aria-selected="true">待审批</button><button role="tab" aria-selected="false">已审批</button></nav>
+<div class="tools"><input type="search" aria-label="搜索申请" placeholder="搜索单号或项目"><select aria-label="部门"><option>全部部门</option><option>研发部</option><option>运营部</option></select>
+<button role="switch" aria-checked="false">只看加急</button></div>
+<table><thead><tr><th>申请单号</th><th>采购项目</th><th>部门</th><th>金额</th><th>优先级</th><th>操作</th></tr></thead><tbody></tbody></table>
+</section><p role="status"></p>
+<dialog aria-labelledby="detail"><h2 id="detail"></h2><form method="dialog"><button>返回</button> <button value="approve">确认审批</button></form></dialog>
+</main>
+<script>
+const items=[['PO-1042','设计显示器','研发部','8,600','加急'],['PO-1041','活动物料','运营部','3,460','普通'],['PO-1040','测试设备','研发部','12,800','加急'],['PO-1039','会议耳机','运营部','1,240','普通']]
+const $=s=>document.querySelector(s)
+const toggle=$('[role=switch]'),dialog=$('dialog')
+let approved=false,current
+function render(){
+  $('tbody').replaceChildren()
+  for(const item of items){
+    if(!!item.approved!==approved || !item.join(' ').includes($('input').value) || ($('select').selectedIndex && item[2]!==$('select').value) || (toggle.ariaChecked==='true' && item[4]!=='加急'))continue
+    const row=$('tbody').insertRow()
+    row.dataset.rowKey=item[0]
+    row.innerHTML='<td>'+item[0]+'</td><td>'+item[1]+'</td><td>'+item[2]+'</td><td>¥ '+item[3]+'</td><td><span>'+item[4]+'</span></td><td><button>查看详情</button></td>'
+    row.querySelector('button').onclick=()=>{
+      current=item
+      $('#detail').textContent=item[0]+' · '+item[1]
+      $('dialog button:last-child').hidden=approved
+      dialog.returnValue=''
+      dialog.showModal()
+    }
+  }
+}
+dialog.onclose=()=>{
+  if(dialog.returnValue==='approve'){
+    current.approved=true
+    $('[role=status]').textContent=current[0]+' 审批完成'
+    render()
+  }
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
+  approved=!!i
+  for(const tab of document.querySelectorAll('nav button'))tab.ariaSelected=String(tab===b)
+  render()
+})
+toggle.onclick=()=>{toggle.ariaChecked=String(toggle.ariaChecked!=='true');render()}
+$('input').oninput=$('select').onchange=render
+render()
+</script>
+</html>

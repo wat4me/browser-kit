@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser Kit Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#172539;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,footer,.row,.tabs,.line,#tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#112438;color:white;padding:15px 2.4vw}strong{font-size:16px}
+header svg{color:#60e0c6}header strong{letter-spacing:.1px}header em{font-style:normal;color:#9bb0c6;font-weight:400}
+#name{border-left:1px solid #48576a;padding-left:16px;margin-left:6px;color:#d4deed;font:14px monospace}
+#mode{margin-left:auto;color:#7be8d1;font-size:13px}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(314px,26vw,410px);gap:18px;padding:20px 2.4vw}
+section,aside{background:white;border-radius:13px;border:1px solid #d8e0ea;overflow:hidden;align-self:start;box-shadow:0 3px 8px #14243a06}
+nav,footer,.row,#tools{padding:14px 16px}button,input,select{border:1px solid #d6dde7;color:inherit;border-radius:7px;background:white;padding:8px 12px;font:inherit;min-width:0}
+button{cursor:pointer;font-weight:550}button:hover,button.chosen{background:#e6f6f2;color:#086b5f}button:disabled{opacity:.5;cursor:default}
+#toggle{background:#087567;color:white;border-color:#087567}#toggle.active{background:#b35219;border-color:#b35219}
+#stage{position:relative;background:#24344a;overflow:hidden}#preview{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;outline-offset:-3px}
+#preview.manual{cursor:crosshair;outline:3px solid #e48b42}
+#mark{position:absolute;pointer-events:none;border:2px solid #0878ed;background:#308aff24;box-shadow:0 0 0 2px #fff8;border-radius:5px}
+#mark span{position:absolute;left:-2px;bottom:100%;background:#0868cd;color:white;padding:1px 6px;border-radius:4px 4px 0 0;font:12px monospace}
+small,#message,time,#status,#feed{color:#617186;font-size:12px}#message.error,.fail small{color:#b32638}
+footer,#tools{border-top:1px solid #edf0f4}input{flex:1}#events,#controls{max-height:calc(100vh - 252px);min-height:280px;overflow:auto;scrollbar-width:thin}
+article{padding:13px 16px 13px 36px;border-top:1px solid #edf0f4;position:relative}
+article:before{position:absolute;content:"";width:8px;height:8px;border-radius:50%;background:#159986;left:16px;top:21px}
+article.fail:before{background:#db5361}article b{font:600 14px ui-monospace,monospace}time{float:right}
+article button{font-size:12px;padding:4px 10px;margin:8px 6px 0 0}article small{display:block;margin-top:4px}
+.tabs{padding:0 14px;gap:20px;border-bottom:1px solid #e2e8ef}.tabs button{border:none;border-radius:0;padding:16px 2px 13px;border-bottom:3px solid transparent;color:#64748b}
+.tabs button.chosen{border-color:#078474;color:#087567;background:white}.tabs small{padding:2px 6px;background:#edf2f6;border-radius:5px}
+.line{padding:10px 16px;background:#f8fafc;border-block:1px solid #e1e7ef;font-size:12px;color:#53677e}
+#feed{margin-left:auto;color:#097464}#summary{padding:16px;display:grid;gap:10px}
+#tags{display:flex;gap:6px;flex-wrap:wrap}#tags span{background:#eff4fa;padding:5px 9px;border-radius:6px;font-size:12px;color:#375370}#tags span.warn{color:#955008;background:#fff2cf}
+#controls button{width:100%;text-align:left;display:block;border:0;border-top:1px solid #edf0f4;border-radius:0;padding:11px 16px;overflow-wrap:anywhere}
+#controls small{display:block;font-weight:400;margin-top:4px}code{color:#097464;background:#e1f5ef;padding:2px 6px;border-radius:4px;margin-right:7px}
+#events:empty:before,#controls:empty:before{display:block;padding:32px;color:#718296;text-align:center;content:'暂无匹配项'}
+#search,select{font-size:13px}#expand{margin-left:auto}main.wide{grid-template-columns:1fr}main.wide aside{display:none}main.wide section{max-width:1500px;width:100%;margin:auto}
+[hidden]{display:none!important}@media(max-width:870px){main{grid-template-columns:1fr}#events,#controls{max-height:420px}nav{gap:6px}nav button{padding:7px;font-size:13px}}
+</style>
+<header><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="26" height="22" rx="5"/><path d="M2 11H28M7 8H9M11 8H13M14 15L20 21H16L14 25Z" /></svg>
+<strong>Browser Kit <em>Studio</em></strong><span id="name"></span><span id="mode">正在连接</span></header>
+<main>
+<section>
+<nav><button id="toggle" disabled>接管页面</button><button id="capture">保存截图</button><button id="live" hidden>返回实时画面</button><button id="expand">放大画面</button></nav>
+<div class="line"><span id="dimensions">浏览器视口</span><span id="status"></span><span id="feed"></span></div>
+<div id="stage"><img id="preview" tabindex="0" alt="浏览器画面" draggable="false"><div id="mark" hidden><span></span></div></div>
+<div id="tools" hidden><input id="text" type="password" autocomplete="off" placeholder="向页面焦点输入文字"><button id="send">输入</button><input id="note" maxlength="300" placeholder="交还备注（可选）"></div>
+<div id="summary"><b id="heading">页面概览</b><div id="tags"></div></div>
+<footer><span id="message" role="status">预览模式下，页面由命令行控制。</span></footer>
+</section>
+<aside>
+<div class="tabs"><button id="timeline" class="chosen">操作时间线 <small id="total">0</small></button><button id="inspector">控件 <small id="count">0</small></button></div>
+<div class="row"><input id="search" type="search" aria-label="搜索" placeholder="搜索操作或编号"><select id="filter" aria-label="筛选操作"><option value="">全部</option><option value="cli">CLI</option><option value="studio">人工</option><option value="fail">失败</option><option value="image">有截图</option></select><button id="rescan" hidden>刷新</button></div>
+<div id="events"></div><div id="controls" hidden></div>
+</aside>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const token = location.hash.slice(1) || sessionStorage.getItem('studio')
+const viewer = sessionStorage.getItem('viewer') || crypto.randomUUID()
+sessionStorage.setItem('viewer', viewer)
+if (token) sessionStorage.setItem('studio',token)
+history.replaceState(null,'','/')
+let paused = false, review = '', last = '', stopped = false, ready = false
+function message(text,error=false){
+  $('message').textContent = text
+  $('message').className = error?'error':''
+}
+async function api(cmd,params={}){
+  const response = await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({cmd,viewer,...params})})
+  if(!response.ok) throw Error('访问已失效，请重新执行 show')
+  const data = await response.json()
+  if(!data.ok) throw Error(data.error)
+  return data
+}
+let latest, inspecting=false, selected='', scanning=false, scanTime=0
+const roles={searchbox:'搜索框',spinbutton:'数字框',file:'文件',listbox:'选项列表',menuitemcheckbox:'复选菜单项',menuitemradio:'单选菜单项',button:'按钮',checkbox:'复选框',switch:'开关',textbox:'输入框',combobox:'组合框',treeitem:'树节点',tab:'标签',menuitem:'菜单项',radio:'单选框',option:'选项',link:'链接',slider:'滑块'}
+function states(c){
+  const result=[]
+  for(const [key,label] of Object.entries({disabled:'禁用',required:'必填',invalid:'校验失败',readonly:'只读',sensitive:'隐私字段',inDialog:'弹窗内',offscreen:'视口外',obscured:'中心被遮挡',selected:'已选中',draggable:'可拖动'}))if(c[key])result.push(label)
+  if(c.checked!=null)result.push(c.checked==='mixed'?'部分选中':c.checked?'已勾选':'未勾选')
+  if(c.expanded!=null)result.push(c.expanded?'展开':'折叠')
+  if(c.pressed!=null)result.push(c.pressed?'已按下':'未按下')
+  return result.join(' · ')
+}
+function controlKey(c){
+  return c.ref||JSON.stringify([c.frame,c.role,c.label,c.row,c.box])
+}
+function highlight(){
+  const mark=$('mark')
+  mark.hidden=true
+  if(!inspecting || review || !latest || !ready || !selected)return
+  const control=latest.controls.find(c=>controlKey(c)===selected)
+  const box=control?.box, vp=latest.viewport
+  if(!box || !vp || control.offscreen)return
+  mark.hidden=false
+  Object.assign(mark.style,{left:box.x/vp.width*100+'%',top:box.y/vp.height*100+'%',width:box.width/vp.width*100+'%',height:box.height/vp.height*100+'%'})
+  mark.firstChild.textContent=control.ref||control.role
+  mark.firstChild.style.bottom=box.y<28?'0':'100%'
+}
+function list(){
+  const term=$('search').value.trim().toLowerCase()
+  if(!inspecting){
+    const filter=$('filter').value
+    for(const row of $('events').children){
+      row.hidden=!row.textContent.toLowerCase().includes(term)||!!filter&&!row.dataset.filters.split(' ').includes(filter)
+    }
+    return
+  }
+  if(!latest)return
+  const pane=$('controls')
+  const frag=document.createDocumentFragment()
+  for(const c of latest.controls){
+    const description=[roles[c.role]||c.role,c.frame==='main'?'主页面':c.frame,c.row,c.description,states(c)].filter(Boolean).join(' · ')
+    if(![c.ref,c.role,c.label,description].join(' ').toLowerCase().includes(term))continue
+    const button=document.createElement('button')
+    const ref=document.createElement('code')
+    ref.textContent=c.ref||'未编号'
+    const meta=document.createElement('small')
+    meta.textContent=description
+    button.append(ref,c.label||'未命名',meta)
+    button.classList.toggle('chosen',controlKey(c)===selected)
+    button.onclick=()=>{
+      selected=controlKey(c)===selected?'':controlKey(c)
+      highlight()
+      if(!c.ref)message('当前控件暂无 CLI 引用。交还后执行 snap 获取新编号。')
+      else message(c.offscreen?'该控件在视口外，请先滚动页面。':selected?'已标出 '+c.ref+'，未执行点击。':'已取消标记。')
+      for(const item of pane.children)item.classList.toggle('chosen',!!selected&&item===button)
+    }
+    frag.append(button)
+  }
+  const top=pane.scrollTop
+  pane.replaceChildren(frag)
+  pane.scrollTop=top
+}
+function switchView(value){
+  inspecting=value
+  $('timeline').classList.toggle('chosen',!value)
+  $('inspector').classList.toggle('chosen',value)
+  $('events').hidden=$('filter').hidden=value
+  $('controls').hidden=$('rescan').hidden=!value
+  $('search').value=''
+  $('search').placeholder=value?'搜索编号、名称、行或状态':'搜索操作或编号'
+  selected=''
+  highlight()
+  list()
+  if(value)observe()
+}
+async function observe(){
+  if(scanning||review||document.hidden)return
+  scanning=true
+  try{
+    const data=await api('perception')
+    if(review)return
+    const prev=latest
+    latest=data
+    scanTime=Date.now()
+    const ctx=data.context
+    const vp=data.viewport
+    $('dimensions').textContent=vp?vp.width+' × '+vp.height:'浏览器视口'
+    $('heading').textContent=ctx.flatMap(x=>x.headings||[])[0]||'页面概览'
+    $('count').textContent=data.controls.length
+    $('tags').replaceChildren()
+    function tag(text,warn=false){
+      const span=document.createElement('span')
+      span.textContent=text
+      if(warn)span.className='warn'
+      $('tags').append(span)
+    }
+    tag(data.controls.length+' 个控件')
+    const hidden=data.controls.filter(c=>c.offscreen).length
+    if(hidden)tag(hidden+' 个在视口外')
+    if(data.signals.includes('mask'))tag('加载中',true)
+    for(const f of ctx){
+      for(const dialog of f.dialogs||[])tag('弹窗 · '+dialog,true)
+      for(const alert of f.alerts||[])tag(alert,true)
+      for(const t of f.tables||[])tag('表格 · '+t.rows+' 行 / '+t.columns.length+' 列')
+    }
+    if(selected && !data.controls.some(c=>controlKey(c)===selected)){selected='';message('目标已变化，请重新选择控件。')}
+    if(inspecting && JSON.stringify(prev?.controls)!==JSON.stringify(data.controls))list()
+    highlight()
+  }catch{ $('mark').hidden=true; $('heading').textContent='暂时无法读取页面' }
+  finally{scanning=false}
+}
+$('inspector').onclick=()=>switchView(true)
+$('timeline').onclick=()=>switchView(false)
+$('search').oninput=$('filter').onchange=list
+$('rescan').onclick=observe
+$('expand').onclick=()=>{
+  const wide=document.querySelector('main').classList.toggle('wide')
+  $('expand').textContent=wide?'恢复布局':'放大画面'
+}
+function render(data){
+  paused = data.paused && !data.locked
+  $('name').textContent = data.name
+  $('mode').textContent = data.locked?'其他窗口正在控制':paused?'● 人工控制':'● 实时预览'
+  $('status').textContent = review?'历史截图':data.shots?'自动截图已开启':'自动截图已关闭'
+  $('toggle').disabled = !!review || data.locked
+  $('toggle').textContent = paused?'交还控制权':'接管页面'
+  $('toggle').classList.toggle('active',paused)
+  $('tools').hidden = !paused || !!review
+  $('live').hidden = !review
+  $('capture').disabled = !!review
+  $('preview').classList.toggle('manual',paused && !review)
+  const seq = data.history.at(-1)?.seq || 0
+  $('summary').hidden=!!review
+  $('inspector').disabled=!!review
+  if(seq!==last || Date.now()-scanTime>(inspecting?1000:4000))observe()
+  if(last === seq) return
+  last = seq
+  $('total').textContent = seq
+  $('events').replaceChildren()
+  for(const event of data.history.reverse()){
+    const row = document.createElement('article')
+    row.classList.toggle('fail',!event.ok)
+    row.dataset.filters=[event.source,event.ok?'':'fail',event.before||event.after?'image':''].join(' ')
+    const make = (tag,text) => { const el = document.createElement(tag); el.textContent=text; row.append(el); return el }
+    make('time',new Date(event.at).toLocaleTimeString())
+    make('b','#'+event.seq+'  '+event.cmd)
+    make('small',event.source+' · '+(event.ok?'完成':event.error))
+    for(const side of ['before','after']) if(event[side]){
+      make('button',side==='before'?'操作前':event.before?'操作后':'截图').onclick = async () => {
+        const file = review = event[side]
+        $('mark').hidden=true
+        $('summary').hidden=true
+        $('inspector').disabled=true
+        $('live').hidden=false
+        $('toggle').disabled=$('capture').disabled=true
+        controller?.abort()
+        $('feed').textContent=''
+        ready = false
+        try{
+          const image = await api('image',{file})
+          if(review===file) $('preview').src='data:image/jpeg;base64,'+image.data
+        }catch(e){message(e.message,true)}
+      }
+    }
+    $('events').append(row)
+  }
+  list()
+}
+let controller
+async function stream(){
+  while(!stopped){
+    if(review || document.hidden){await new Promise(r=>setTimeout(r,250));continue}
+    controller=new AbortController()
+    try{
+      const res=await fetch('/stream',{headers:{authorization:'Bearer '+token},signal:controller.signal})
+      if(!res.ok)throw Error('stream')
+      const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+      let pending=''
+      while(!stopped){
+        const {value,done}=await reader.read()
+        if(done)break
+        pending+=value
+        const lines=pending.split('\n')
+        pending=lines.pop()
+        if(!lines.length||review||document.hidden)continue
+        const frame=JSON.parse(lines.at(-1))
+        $('feed').textContent=frame.mode==='masked'?'隐私遮挡':frame.mode==='cdp'?'CDP 实时流':'静态画面'
+        $('preview').src='data:image/jpeg;base64,'+frame.data
+        ready=true
+        highlight()
+      }
+    }catch{ready=false}
+    if(!review)$('feed').textContent='等待连接'
+    await new Promise(r=>setTimeout(r,400))
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)controller?.abort()})
+async function refresh(){
+  try{
+    const state = await api('status')
+    render(state)
+
+  }catch(e){
+    ready=false
+    if(e instanceof TypeError){stopped=true;$('mode').textContent='连接已断开';$('toggle').disabled=true}
+    message(stopped?'会话已断开，请检查命令行状态。':e.message,true)
+  }
+  if(!stopped) setTimeout(refresh,850)
+}
+async function act(cmd,params){
+  try{await api(cmd,params);return true}catch(e){message(e.message,true);return false}
+}
+$('toggle').onclick=async()=>{
+  $('toggle').disabled=true
+  const resume=paused
+  if(await act(resume?'resume':'pause',{note:$('note').value})){
+    paused=!resume
+    $('note').value=$('text').value=''
+    message(resume?'已交还。旧引用已失效，请重新获取快照。':'可点击画面、滚动、使用方向键。输入文字前请先点击目标框。')
+  }
+}
+$('capture').onclick=async()=>{if(await act('capture'))message('截图已保存到本地。')}
+$('live').onclick=()=>{review='';ready=false;scanTime=0}
+$('send').onclick=async()=>{const value=$('text').value;$('text').value='';await act('insert',{value})}
+const image=$('preview')
+image.onclick=e=>{
+  if(!paused||review||!ready)return
+  image.focus()
+  const r=image.getBoundingClientRect()
+  act('pointer',{x:Math.floor((e.clientX-r.left)*image.naturalWidth/r.width),y:Math.floor((e.clientY-r.top)*image.naturalHeight/r.height)})
+}
+image.onwheel=e=>{if(paused&&!review&&ready){e.preventDefault();act('wheel',{delta:e.deltaY})}}
+image.onkeydown=e=>{
+  if(paused&&!review&&ready&&['Enter','Backspace','Tab','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();act('key',{key:e.key})
+  }
+}
+stream()
+refresh()
+</script>
+</html>
