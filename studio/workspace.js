@@ -44,7 +44,7 @@ $('panelWidth').oninput=()=>{resizePanel();saveLayout()}
 $('boxes').addEventListener('change',saveLayout)
 for(const id of ['expand','smaller','larger','zoom','actual'])$(id).addEventListener('click',saveLayout)
 
-let workspaceName='', lastListing=0, readingSessions=false, lastSessionSig=''
+let workspaceInstance='', lastListing=0, readingSessions=false, lastSessionSig=''
 function workspaceState(data){
   if(!savingSettings){
     $('autoShots').checked=data.shots
@@ -52,8 +52,8 @@ function workspaceState(data){
     $('autoShots').disabled=$('keepOpen').disabled=data.locked
   }
   $('showCommands').disabled=$('reconnect').disabled=!!review
-  if(!workspaceName){
-    workspaceName=data.name
+  if(!workspaceInstance){
+    workspaceInstance=data.session
     $('sessionsToggle').hidden=false
     $('sessionsPanel').hidden=prefs.collapsed===true
     document.documentElement.classList.toggle('sessions-collapsed',prefs.collapsed===true)
@@ -73,7 +73,7 @@ async function loadSessions(){
   lastListing=Date.now()
   try {
     const {sessions}=await api('sessions')
-    const sig=JSON.stringify([getLang(),workspaceName,sessions.map(s=>[s.name,s.state,s.locked,s.projectName,s.runId,s.keepOpen,s.codeChanged,s.instance])])
+    const sig=JSON.stringify([getLang(),workspaceInstance,sessions.map(s=>[s.name,s.state,s.locked,s.projectName,s.runId,s.keepOpen,s.codeChanged,s.instance])])
     if(sig===lastSessionSig)return
     lastSessionSig=sig
     const buttons=sessions.map(s=>{
@@ -82,8 +82,8 @@ async function loadSessions(){
       const item=document.createElement('button'),sub=document.createElement('small')
       item.textContent=s.name
       item.title=s.projectDir || s.name
-      item.disabled=s.name===workspaceName || !['running','paused'].includes(s.state)
-      item.classList.toggle('chosen',s.name===workspaceName)
+      item.disabled=s.instance===workspaceInstance || !['running','paused'].includes(s.state)
+      item.classList.toggle('chosen',s.instance===workspaceInstance)
       const stateText={running:t('studio.sessionRunning'),paused:t(s.locked?'studio.sessionLocked':'studio.sessionPaused'),
         legacy:t('studio.sessionLegacy'),unavailable:t('studio.sessionUnavailable'),stale:t('studio.sessionStale')}[s.state]||s.state
       sub.textContent=[stateText,s.projectName,s.runId,s.keepOpen?t('studio.keepOpen'):'',s.codeChanged?t('live.hasUpdate'):''].filter(Boolean).join(' · ')
@@ -108,11 +108,11 @@ async function loadSessions(){
           if(busy || queue.length || quickRunning)return message(t('studio.waitCurrentOp'))
           const question=clean?t('studio.confirmCleanSession',{name:s.name}):
             t(s.keepOpen?'studio.confirmForceClose':'studio.confirmCloseSession',{name:s.name})
-          if(!confirm(question))return
+          if(!confirm(s.projectDir ? question+"\n"+s.projectDir : question))return
           end.disabled=true
           try{
             await api(clean?'clean-session':'end-session',{name:s.name,instance:s.instance,force:s.keepOpen})
-            if(s.name===workspaceName){
+            if(s.instance===workspaceInstance){
               stopped=true
               paused=ready=false
               controller?.abort()

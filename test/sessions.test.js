@@ -2,7 +2,7 @@ import './isolated-home.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { named, sessions, stateFile, isStale } from '../lib/client.js'
 import { codeStamp } from '../lib/version.js'
@@ -29,7 +29,7 @@ test('session discovery is read-only and detects a reused port before sending cr
   process.chdir(dir)
   t.after(async()=>{process.chdir(initial);await rm(dir,{recursive:true,force:true})})
   assert.deepEqual(await sessions(),[])
-  await mkdir(join(process.env.BROWSER_KIT_HOME,'.sessions'),{recursive:true})
+  await mkdir(resolve(stateFile('legacy'),'..'),{recursive:true})
   const info={pid:process.pid,token:'cli-secret',viewerToken:'studio-secret',port:31111}
   await writeFile(stateFile('legacy'),JSON.stringify(info))
   assert.equal(await isStale(stateFile('legacy'),info,async()=>Date.now()+5000),true)

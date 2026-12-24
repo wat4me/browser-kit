@@ -206,8 +206,8 @@ export async function live() {
     const clean=s.state==='stale'
     const verb=t(clean?'live.cleanRecord':'live.closeSession')
     $('#live-question').textContent=verb+(getLang()==='en'?` "${s.name}"?`:`「${s.name}」？`)
-    dialog.querySelector('p').textContent=clean?t('live.confirmCleanBody'):
-      (s.keepOpen?t('live.confirmKeepOpenPrefix'):'')+t('live.confirmCloseBody')
+    dialog.querySelector('p').textContent=(s.projectDir?s.projectDir+' · ':'')+(clean?t('live.confirmCleanBody'):
+      (s.keepOpen?t('live.confirmKeepOpenPrefix'):'')+t('live.confirmCloseBody'))
     dialog.querySelector('[value=ok]').textContent=s.keepOpen?t('live.forceClose'):verb
     dialog.returnValue=''
     dialog.onclose=async()=>{

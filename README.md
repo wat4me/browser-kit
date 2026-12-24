@@ -4,6 +4,8 @@ Browser Kit is a local browser automation CLI and JavaScript SDK for agents and 
 
 Browser Kit 在本地运行。Agent 可读取控件快照和差异，操作前复核控件对应的记录。用户可在 Studio 接管浏览器，交还后用新快照继续任务。多个会话可以归入同一个任务，导出离线回放。
 
+[开发路线与验收条件](DEVELOPMENT.md) · [安全与隐私](SECURITY.md)
+
 ## Quick start · 快速开始
 
 Requires Node.js 22+ and Google Chrome. Run npm link once in the repository to make browser-kit available on your PATH. No model API key is required.
@@ -24,7 +26,9 @@ Open the local link returned by `show` before running `close`. The Studio UI and
 
 **Privacy** — Use trusted pages and plugins. Keep local access links private. Screenshots, traces, and exported reports can contain page data. Review them before sharing. See [SECURITY.md](SECURITY.md).
 
-安装后可在任意目录直接使用 `browser-kit`。同一台机器上，同一用户的活动会话名全局唯一。在任意目录使用 `-s=demo` 都会连接已有的 `demo`，再次 `open` 会让它跳转。需要独立浏览器时请换一个名字。关闭后可重新使用该名称。
+命名会话按启动命令时的工作目录隔离。两个项目可以各自使用 `-s=demo`，在同一目录再次 `open` 才会导航已有会话。使用 `-s=demo show` 从当前项目的 demo 进入 Studio。
+
+在任意目录运行 `browser-kit show` 或 `browser-kit sessions` 均可看到同一用户、同一 `BROWSER_KIT_HOME` 下的所有项目会话。例如在 `C:\work` 打开执行中心，也能查看、切换和接管从 D 盘启动的浏览器。不同项目存在同名会话时，请核对项目路径。
 
 本地链接指向源码目录，修改源码后新进程直接使用新代码。移动仓库后请在新位置重新执行 `npm link`。取消链接可执行 `npm unlink -g browser-kit-local`。不希望注册全局命令时，也可在仓库根目录使用 `node cli.js` 代替 `browser-kit`。
 
@@ -99,6 +103,23 @@ browser-kit --run=orders --report
 - status 默认返回最近 150 条记录。Studio 可加载更早记录，搜索只覆盖已加载内容。只有接管窗口能删除成功步骤，确认后同步当前时间线、任务归档、关键证据、启动时指定的 trace 文件及后续导出。剩余步骤保留原编号。删除失败时尝试回滚。删除不会撤销页面操作，也不会清除交接摘要、原始 JSONL、截图或独立导出。关闭后可从执行中心查看归档。
 - 命名会话默认开启自动截图（`--shots` / `--auto-shot`），保存打开页面后和部分写操作前后的 JPEG，可用 `--no-auto-shot` 停用。`screenshot` 手动截图也会同步归档到执行中心。文件位于 .browser-kit/任务名/，省略 --run 时位于 .browser-kit/_local/。关闭后可用 --report 输出合并时间线，按 before 和 after 文件名打开图片。
 - 截图遮挡密码框、一次性验证码输入框及插件 privateSelectors 命中的区域。普通文本、页面业务数据仍可能可见。仅在可信页面操作，使用模拟数据，按需清理本地文件。
+
+## 跨项目关闭与清理会话
+
+在任意目录执行 `browser-kit sessions`，通过 `projectDir` 和 `name` 找到对应的完整 `instance` ID。会话重新启动后 ID 会变化，旧 ID 不能关闭新实例。
+
+```bash
+browser-kit kill --stale --dry-run   # 预览所有项目中已确认死亡的会话记录
+browser-kit kill --stale             # 只清除这些记录，保留运行中和暂停的会话
+browser-kit kill INSTANCE            # 用完整实例 ID 替换 INSTANCE，正常关闭一个会话
+browser-kit kill INSTANCE --force    # 强制关闭指定实例，忽略 keep-open
+browser-kit kill --all --dry-run     # 预览全部项目将受影响的会话
+browser-kit kill --all --force       # 强制关闭所有项目的会话并清理死亡记录
+```
+
+范围限定在同一用户的 `BROWSER_KIT_HOME`。只处理当前目录可用 `browser-kit close-all`。全局强制关闭会中断人工接管和执行中的操作，可能丢失未保存的页面内容和最后的 Trace。清理死亡记录不会删除历史归档或截图。
+
+`stale` 表示守护进程已退出或 PID 已被复用。`unavailable` 表示无法确认状态，连接超时不会触发清理。强制关闭通过已验证的守护进程执行，新版守护进程可绕过阻塞的命令队列。若守护进程完全无响应或身份不匹配，命令会报告失败，不会直接按 PID 杀进程。批量操作逐项返回结果，任一目标失败时退出码为 1。
 
 ## 执行中心、证据与离线回放
 

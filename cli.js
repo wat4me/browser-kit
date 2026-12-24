@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { parseCommand } from './lib/parse.js'
 import { commands, help, usage } from './lib/commands.js'
 import { diagnose } from './lib/record.js'
-import { named, closeAll, sessions } from './lib/client.js'
+import { named, closeAll, sessions, killSessions } from './lib/client.js'
 import { ControlLearning } from './lib/learning.js'
 
 import { historyCommand } from './lib/history-cli.js'
@@ -38,6 +38,14 @@ async function main(args, defaults) {
   if (['run','show','mine'].includes(args[0]) && !args.some(a=>a.startsWith('-s='))) {
     const output=await historyCommand(args)
     return typeof output==='string'?console.log(output):emit(output)
+  }
+  if (args[0]==='kill') {
+    const flags=args.slice(1)
+    const targets=flags.filter(a=>!['--force','--dry-run'].includes(a))
+    if(targets.length!==1 || new Set(flags).size!==flags.length)throw Error('INVALID_ARGUMENTS')
+    const result=await killSessions(targets[0],{force:flags.includes('--force'),dryRun:flags.includes('--dry-run')})
+    if(!result.ok)process.exitCode=1
+    return emit(result)
   }
   if (args[0] === 'close-all') {
     if (args.slice(1).some(a=>!['--force','-f'].includes(a))) throw Error('INVALID_ARGUMENTS')
