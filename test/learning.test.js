@@ -1,14 +1,14 @@
 import './isolated-home.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp,rm,readdir,readFile,writeFile } from 'node:fs/promises'
+import { mkdtemp,rm,readdir,readFile,writeFile,utimes,mkdir } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { launch,definePlugin } from '../index.js'
-import { mineControls } from '../lib/mine-controls.js'
+import { mineControls, parseSince, pruneControls, controlsMarkdown } from '../lib/mine-controls.js'
 import { named } from '../lib/client.js'
 
 const cli=fileURLToPath(new URL('../cli.js',import.meta.url))
@@ -130,4 +130,100 @@ test('mine --controls combines independent named sessions with Studio clicks and
   await run(dir,'mine','--controls','--md','--out=controls.md')
   assert.match(await readFile('controls.md','utf8'),/custom-select/)
   assert.equal(JSON.parse(await run(dir,'mine')).overview.traceCount,3)
+})
+
+test('incremental mining: parseSince, mtime/row window, resolvedLater, watermark and prune',async t=>{
+  const cwd=process.cwd(),dir=await mkdtemp(join(tmpdir(),'kit-mine-inc-'))
+  t.after(async()=>{
+    process.chdir(cwd)
+    await rm(dir,{recursive:true,force:true,maxRetries:15})
+  })
+  const now=Date.parse('2026-12-24T12:00:00.000Z')
+  assert.equal(parseSince('7d',now),now-7*86400000)
+  assert.equal(parseSince('24h',now),now-24*3600000)
+  assert.equal(parseSince('30m',now),now-30*60000)
+  assert.equal(parseSince('2026-12-20T00:00:00.000Z',now),Date.parse('2026-12-20T00:00:00.000Z'))
+  assert.equal(parseSince(12345,now),12345)
+  for(const bad of ['', '0d', '-1d', '7x', 'not-a-date', NaN])assert.throws(()=>parseSince(bad,now),/INVALID_SINCE/)
+
+  const samplesDir=join(dir,'.browser-kit','.learning','samples')
+  const tracesDir=join(dir,'.browser-kit','.history','R-1','S-1')
+  const tracesDir2=join(dir,'.browser-kit','.history','R-2','S-2')
+  await mkdir(samplesDir,{recursive:true})
+  await mkdir(tracesDir,{recursive:true})
+  await mkdir(tracesDir2,{recursive:true})
+  const hashA='a'.repeat(24),hashB='b'.repeat(24)
+  const makeRow=(session,seq,at,reason,extra={})=>JSON.stringify({
+    version:1,session,seq,at,source:'cli',action:'click',ok:true,side:'target',mode:'css',reason,
+    matched:reason==='recognized',structureHash:hashA,semanticHash:hashB,
+    shape:{tag:'div',classes:['custom-btn']},semantic:{role:'',type:'',pointer:true,focusable:false,aria:[]},...extra
+  })
+  const oldTs='2026-11-01T00:00:00.000Z'
+  const recentMissTs=new Date(Date.now()-2*3600000).toISOString()
+  const newestRecTs=new Date(Date.now()-1800000).toISOString()
+
+  // Old file skipped by mtime
+  const oldFile=join(samplesDir,'old.jsonl')
+  await writeFile(oldFile,makeRow('s-old',1,oldTs,'not-discovered')+'\n')
+  const oldDate=new Date(Date.parse(oldTs))
+  await utimes(oldFile,oldDate,oldDate)
+
+  // Recent file with old row + recent missed row + newest recognized row
+  await writeFile(join(samplesDir,'recent.jsonl'),[
+    makeRow('s-mixed',1,oldTs,'not-discovered'),
+    makeRow('s-recent',1,recentMissTs,'not-discovered'),
+    makeRow('s-recent',2,newestRecTs,'recognized')
+  ].join('\n')+'\n')
+
+  const windowed=await mineControls({dir:samplesDir,minSessions:1,since:'1d'})
+  assert.equal(windowed.overview.skippedFiles,1)
+  assert.equal(windowed.overview.sessions,1)
+  assert.equal(windowed.overview.missed,1)
+  assert.equal(windowed.overview.recognized,1)
+  assert.equal(windowed.candidates.length,1)
+  assert.equal(windowed.candidates[0].resolvedLater,true)
+  assert.match(controlsMarkdown(windowed),/较新样本中已识别/)
+
+  const onlyUnresolved=await mineControls({dir:samplesDir,minSessions:1,since:'1d',unresolved:true})
+  assert.equal(onlyUnresolved.candidates.length,0)
+
+  // CLI watermark --mark & --since=last for controls
+  process.chdir(dir)
+  const firstControls=JSON.parse(await run(dir,'mine','--controls','--min-sessions=1','--mark'))
+  assert.ok(firstControls.markedAt)
+  const afterMarkControls=JSON.parse(await run(dir,'mine','--controls','--min-sessions=1','--since=last'))
+  assert.equal(afterMarkControls.overview.samples,0)
+  assert.equal(afterMarkControls.overview.skippedFiles,2)
+
+  // Traces --since & --mark / --since=last
+  const oldTrace=join(tracesDir,'session.trace.json')
+  await writeFile(oldTrace,JSON.stringify({version:1,sessionId:'t-old',steps:[{action:'click',ts:oldTs,target:{locator:'#a'}}],events:[]}))
+  await utimes(oldTrace,oldDate,oldDate)
+  await writeFile(join(tracesDir2,'session.trace.json'),JSON.stringify({version:1,sessionId:'t-new',steps:[{action:'click',ts:recentMissTs,target:{locator:'#a'}}],events:[]}))
+  const firstMine=JSON.parse(await run(dir,'mine','--min-sessions=1','--since=1d','--mark'))
+  assert.equal(firstMine.overview.traceCount,1)
+  assert.equal(firstMine.overview.skippedFiles,1)
+  const afterMarkMine=JSON.parse(await run(dir,'mine','--min-sessions=1','--since=last'))
+  assert.equal(afterMarkMine.overview.traceCount,0)
+
+  // Prune deletes only old.jsonl
+  const pruned=await pruneControls({dir:samplesDir,olderThan:'7d'})
+  assert.equal(pruned.pruned,1)
+  assert.equal(pruned.kept,1)
+  assert.ok(pruned.bytesFreed>0)
+  assert.deepEqual(await readdir(samplesDir),['recent.jsonl'])
+
+  // Verify ruleStamp is written by ControlLearning
+  const stampDir=await mkdtemp(join(tmpdir(),'kit-stamp-'))
+  const b=await launch({learning:{dir:stampDir}})
+  try {
+    await b.page.setContent('<button id="x">X</button>')
+    await b.send({cmd:'snap'})
+    await b.send({cmd:'click',ref:'e1'})
+    const saved=JSON.parse((await readFile(join(stampDir,(await readdir(stampDir))[0]),'utf8')).trim())
+    assert.match(saved.ruleStamp,/^[0-9a-f]{24}$/)
+  } finally {
+    await b.close()
+    await rm(stampDir,{recursive:true,force:true})
+  }
 })

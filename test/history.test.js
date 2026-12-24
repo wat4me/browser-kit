@@ -85,6 +85,53 @@ test('independent sessions, evidence, review, export and Mine', {timeout:45000},
   assert.deepEqual(errors,[])
 })
 
+test('default auto-shots and manual screenshot archiving to Execution Center',{timeout:45000},async t=>{
+  const cwd=process.cwd(), dir=await mkdtemp(join(tmpdir(),'bk-shots-'))
+  process.chdir(dir)
+  const {forProject}=(await import('../lib/runs.cjs')).default
+  const store=forProject(dir)
+  const url='data:text/html,'+encodeURIComponent('<button id="save">Save</button>')
+  t.after(async()=>{
+    await named('auto',{cmd:'close',force:true}).catch(()=>{})
+    await named('manual',{cmd:'close',force:true}).catch(()=>{})
+    process.chdir(cwd)
+    await rm(dir,{recursive:true,force:true,maxRetries:20,retryDelay:150})
+  })
+  const autoOpen=await named('auto',{cmd:'open',url},{run:'auto-run'})
+  assert.equal(autoOpen.ok,true)
+  assert.equal((await named('auto',{cmd:'status'})).shots,true)
+  assert.equal((await named('auto',{cmd:'click',ref:'e1'})).ok,true)
+  await named('auto',{cmd:'close'})
+  const autoDetail=store.detail('auto-run')
+  const autoClick=autoDetail.sessions[0].trace.steps.find(s=>s.action==='click')
+  assert.ok(autoClick?.screenshots?.before && autoClick?.screenshots?.after)
+
+  const manualOpen=await named('manual',{cmd:'open',url},{run:'manual-run',shots:false})
+  assert.equal(manualOpen.ok,true)
+  assert.equal((await named('manual',{cmd:'status'})).shots,false)
+  assert.equal((await named('manual',{cmd:'click',ref:'e1'})).ok,true)
+  const out=join(dir,'shot.png')
+  const shot=await named('manual',{cmd:'screenshot',path:out})
+  assert.equal(shot.ok,true)
+  const original=await readFile(out)
+  const status=await named('manual',{cmd:'status'})
+  const step=status.history.find(e=>e.cmd==='screenshot')
+  assert.ok(step.after && step.after.endsWith('.png'))
+  const fetched=await named('manual',{cmd:'image',file:step.after})
+  assert.equal(fetched.ok,true)
+  assert.ok(Buffer.from(fetched.data,'base64').equals(original))
+  await rm(out)
+  await named('manual',{cmd:'close'})
+  const detail=store.detail('manual-run')
+  const manualShots=detail.sessions.flatMap(s=>[...s.trace.steps,...s.trace.events].flatMap(t=>
+    ['before','after'].flatMap(side=>t.screenshots?.[side]?[{action:t.action,side,file:t.screenshots[side]}]:[])))
+  assert.equal(manualShots.length,1)
+  assert.equal(manualShots[0].action,'screenshot')
+  assert.equal(manualShots[0].side,'after')
+  const archived=store.imagePath('manual-run',detail.sessions[0].sid,step.after)
+  assert.ok((await readFile(archived)).equals(original))
+})
+
 test('hook order, failure observation and custom summaries',async t=>{
   const calls=[]
   const b=await launch({plugins:[{name:'sample',detect:()=>true,beforeAction:()=>calls.push('before'),

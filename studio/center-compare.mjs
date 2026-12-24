@@ -1,7 +1,9 @@
+import { t } from './center-i18n.mjs'
+
 export function compareShots(before,after,step) {
   const dialog=document.createElement('dialog')
   dialog.className='shot-comparison'
-  dialog.setAttribute('aria-label','操作前后对比')
+  dialog.setAttribute('aria-label',t('compare.aria'))
   dialog.innerHTML=`<style>
     dialog.shot-comparison{width:96vw;max-width:none;max-height:94vh;padding:18px;border:1px solid #64748b;border-radius:12px;background:#142235;color:#eff6ff}
     .shot-comparison::backdrop{background:#061526c9}
@@ -13,10 +15,10 @@ export function compareShots(before,after,step) {
     .shot-comparison .pane{overflow:auto;max-height:72vh;background:#091727}
     .shot-comparison .pane img{display:block;width:100%;max-width:none;height:auto}
     @media(max-width:720px){.shot-comparison .pair{grid-template-columns:1fr}.shot-comparison .pane{max-height:33vh}}
-  </style><form method="dialog"><b></b><label>同步缩放 <input type="range" min="1" max="4" value="1" step=".25"></label><button>关闭</button></form>
-  <div class="pair"><figure><figcaption>操作前</figcaption><div class="pane"><img alt="操作前截图"></div></figure>
-  <figure><figcaption>操作后</figcaption><div class="pane"><img alt="操作后截图"></div></figure></div>`
-  dialog.querySelector('b').textContent='步骤 #'+step
+  </style><form method="dialog"><b></b><label>${t('compare.syncZoom')} <input type="range" min="1" max="4" value="1" step=".25"></label><button>${t('compare.close')}</button></form>
+  <div class="pair"><figure><figcaption>${t('compare.before')}</figcaption><div class="pane"><img alt="${t('compare.beforeAlt')}"></div></figure>
+  <figure><figcaption>${t('compare.after')}</figcaption><div class="pane"><img alt="${t('compare.afterAlt')}"></div></figure></div>`
+  dialog.querySelector('b').textContent=t('compare.stepTitle',{step})
   const panes=[...dialog.querySelectorAll('.pane')]
   const images=[...dialog.querySelectorAll('img')]
   images[0].src=before

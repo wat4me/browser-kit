@@ -37,7 +37,7 @@ image.onmouseleave=()=>{hoverPoint=null;if($('boxes').value==='hover')drawBoxes(
 function setZoom(value){
   zoom=Math.min(4,Math.max(0.25,value))
   stage.style.width=100*zoom+'%'
-  $('zoom').textContent=zoom===1?'适应窗口':Math.round(zoom*100)+'%'
+  $('zoom').textContent=zoom===1?t('studio.fitWindow'):Math.round(zoom*100)+'%'
   $('smaller').disabled=zoom===0.25
   $('larger').disabled=zoom===4
   hoverPoint=null
@@ -51,9 +51,9 @@ $('full').onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen()
     else await document.querySelector('section').requestFullscreen()
-  }catch{message('当前窗口无法全屏',true)}
+  }catch{message(t('studio.cannotFullscreen'),true)}
 }
-document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'}
+document.onfullscreenchange=()=>{$('full').textContent=t(document.fullscreenElement?'studio.exitFullscreen':'studio.fullscreen')}
 document.addEventListener('keydown',e=>{
   if(paused||document.querySelector('dialog[open]')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
     e.target.closest('input,select,textarea,[contenteditable]'))return

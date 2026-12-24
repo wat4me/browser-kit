@@ -1,3 +1,4 @@
+import { t, evidenceResultLabel } from './center-i18n.mjs';
 import { main, $, offline, id, esc, day, time, picture, icon, stepIcon, productBar, deleteRun, viewShots, api, change } from './center-common.mjs';
 import { reviewHeader, groupedSteps } from './center-view.mjs';
 import { createPreview } from './center-preview.mjs';
@@ -23,32 +24,32 @@ async function review() {
   const count = run.evidence?.length || 0;
   const keyOnly = () => !!$('#keyOnly')?.checked;
   let followTimeline = true, opDetailsOpen = false;
-  document.title = run.task+' · 执行回看';
+  document.title = t('app.replayTitle',{task:run.task});
   main.innerHTML = productBar(run) + reviewHeader(run) + `<article class="replay">
-    <div class="workspace"><section class="preview" aria-label="回放画面">
-      <div class="stage-bar"><span class="stage-title">执行画面</span><div class="stage-actions">
-        <span class="segmented shot-side" role="group" aria-label="截图切换">
-          <button id="before" type="button">操作前</button><button id="after" type="button">操作后</button>
+    <div class="workspace"><section class="preview" aria-label="${esc(t('replay.stageArea'))}">
+      <div class="stage-bar"><span class="stage-title">${esc(t('replay.stageTitle'))}</span><div class="stage-actions">
+        <span class="segmented shot-side" role="group" aria-label="${esc(t('replay.shotSwitch'))}">
+          <button id="before" type="button">${esc(t('compare.before'))}</button><button id="after" type="button">${esc(t('compare.after'))}</button>
         </span>
-        ${offline?'':`<button id="markEvidence" class="btn" type="button">标为证据</button><button id="cover" class="icon-button" type="button" title="设为封面" aria-label="设为封面">${icon('image')}</button>`}
-        <button id="compare" class="btn" type="button" disabled>前后对比</button>
-        <button id="zoom" type="button" class="icon-button" title="放大截图" aria-label="放大截图">${icon('expand')}</button>
+        ${offline?'':`<button id="markEvidence" class="btn" type="button">${esc(t('replay.markEvidence'))}</button><button id="cover" class="icon-button" type="button" title="${esc(t('replay.setCover'))}" aria-label="${esc(t('replay.setCover'))}">${icon('image')}</button>`}
+        <button id="compare" class="btn" type="button" disabled>${esc(t('studio.compare'))}</button>
+        <button id="zoom" type="button" class="icon-button" title="${esc(t('center.zoomShot'))}" aria-label="${esc(t('center.zoomShot'))}">${icon('expand')}</button>
       </div></div>
-      <div class="stage-wrap"><button id="screen" class="work-stage" aria-label="放大截图"></button></div>
+      <div class="stage-wrap"><button id="screen" class="work-stage" aria-label="${esc(t('center.zoomShot'))}"></button></div>
       <div class="playbar">
-        <input id="progress" type="range" min="1" max="${Math.max(1,rows.length)}" value="1" step="1" aria-label="步骤进度">
+        <input id="progress" type="range" min="1" max="${Math.max(1,rows.length)}" value="1" step="1" aria-label="${esc(t('replay.progressAria'))}">
         <div class="play-controls">
           <div class="transport">
-            <button id="prev" title="上一步" aria-label="上一步">${icon('back')}</button>
-            <button id="play" title="播放" aria-label="播放">${icon('play')}</button>
-            <button id="next" title="下一步" aria-label="下一步">${icon('next')}</button>
-            <span class="step-count"><input id="jump" type="number" min="1" max="${Math.max(1,rows.length)}" aria-label="跳转到步骤编号"> / ${rows.length} 步</span>
+            <button id="prev" title="${esc(t('replay.prevStep'))}" aria-label="${esc(t('replay.prevStep'))}">${icon('back')}</button>
+            <button id="play" title="${esc(t('replay.play'))}" aria-label="${esc(t('replay.play'))}">${icon('play')}</button>
+            <button id="next" title="${esc(t('replay.nextStep'))}" aria-label="${esc(t('replay.nextStep'))}">${icon('next')}</button>
+            <span class="step-count"><input id="jump" type="number" min="1" max="${Math.max(1,rows.length)}" aria-label="${esc(t('replay.jumpAria'))}"> ${esc(t('replay.stepsSuffix',{n:rows.length}))}</span>
           </div>
           <div class="play-settings">
-            <label class="interval" title="每张画面的自动播放间隔（秒）">间隔<input id="interval" type="number" min="${minInterval/1000}" max="${maxInterval/1000}" step="0.1" value="${interval/1000}" aria-label="每张画面的自动播放间隔（秒）">s</label>
-            <span class="transition segmented" role="radiogroup" aria-label="画面切换方式" title="画面切换方式：平滑淡入或定格硬切">
-              <label title="新画面淡入切换"><input type="radio" name="transition" value="smooth" ${stopMotion?'':'checked'}>平滑</label>
-              <label title="新画面硬切，不淡入"><input type="radio" name="transition" value="cut" ${stopMotion?'checked':''}>定格</label>
+            <label class="interval" title="${esc(t('replay.intervalTitle'))}">${esc(t('replay.interval'))}<input id="interval" type="number" min="${minInterval/1000}" max="${maxInterval/1000}" step="0.1" value="${interval/1000}" aria-label="${esc(t('replay.intervalTitle'))}">s</label>
+            <span class="transition segmented" role="radiogroup" aria-label="${esc(t('replay.transitionAria'))}" title="${esc(t('replay.transitionTitle'))}">
+              <label title="${esc(t('replay.smoothTitle'))}"><input type="radio" name="transition" value="smooth" ${stopMotion?'':'checked'}>${esc(t('replay.smooth'))}</label>
+              <label title="${esc(t('replay.cutTitle'))}"><input type="radio" name="transition" value="cut" ${stopMotion?'checked':''}>${esc(t('replay.cut'))}</label>
             </span>
           </div>
         </div>
@@ -57,12 +58,12 @@ async function review() {
     </section>
     <section class="rail" aria-labelledby="replayTimelineTitle">
       <div class="timeline-tools">
-        <h2 class="work-panel-title" id="replayTimelineTitle">执行时间线
-          ${count?`<label class="issue-toggle evidence-toggle"><input type="checkbox" id="keyOnly" checked>仅关键证据 · ${count}</label>`:''}</h2>
-        <label class="search">${icon('search')}<input type="search" aria-label="搜索步骤" placeholder="搜索操作、目标和窗口" id="search"></label>
+        <h2 class="work-panel-title" id="replayTimelineTitle">${esc(t('replay.timelineTitle'))}
+          ${count?`<label class="issue-toggle evidence-toggle"><input type="checkbox" id="keyOnly" checked>${esc(t('replay.keyEvidenceOnly',{n:count}))}</label>`:''}</h2>
+        <label class="search">${icon('search')}<input type="search" aria-label="${esc(t('replay.searchStepAria'))}" placeholder="${esc(t('replay.searchStepPlaceholder'))}" id="search"></label>
         <div class="timeline-filters">
-          <label class="control"><select id="role" aria-label="筛选会话"><option value="">全部会话</option>${run.sessions.map((s,i)=>`<option value="${s.sid}">${esc(s.name)} · ${i+1}</option>`).join('')}</select>${icon('down')}</label>
-          <label class="issue-toggle"><input id="issue" type="checkbox">仅异常</label>
+          <label class="control"><select id="role" aria-label="${esc(t('replay.filterSessionAria'))}"><option value="">${esc(t('replay.allSessions'))}</option>${run.sessions.map((s,i)=>`<option value="${s.sid}">${esc(s.name)} · ${i+1}</option>`).join('')}</select>${icon('down')}</label>
+          <label class="issue-toggle"><input id="issue" type="checkbox">${esc(t('replay.issuesOnly'))}</label>
         </div>
       </div>
       <div id="steps"></div></section></div></article>`;
@@ -86,7 +87,7 @@ async function review() {
     $('#screen').onclick = ()=>{
       stop();
       const shots = state.frames.map(({row:r,side:k})=>({
-        key:r[k], label:`#${r.n}　${r.t.type==='error'?'异常现场':k==='before'?'操作前':'操作后'}`
+        key:r[k], label:`#${r.n}　${r.t.type==='error'?t('center.errorFrame'):t(k==='before'?'compare.before':'compare.after')}`
       }));
       viewShots(id,shots,key);
     };
@@ -99,9 +100,9 @@ async function review() {
     }
     if (!offline) {
       $('#markEvidence').disabled=!key;
-      $('#markEvidence').textContent=row?.evidence?.[side]?'编辑证据':'标为证据';
+      $('#markEvidence').textContent=t(row?.evidence?.[side]?'replay.editEvidence':'replay.markEvidence');
       $('#cover').disabled = !key;
-      setControl($('#cover'),'image',key && run.cover===key?'当前封面':'设为封面',!!key && run.cover===key);
+      setControl($('#cover'),'image',t(key && run.cover===key?'replay.currentCover':'replay.setCover'),!!key && run.cover===key);
     }
     const old = $('#steps .active');
     old?.classList.remove('active');
@@ -127,9 +128,9 @@ async function review() {
     const alertText = alerts?.join(' · ') || '';
     $('#info').innerHTML = row ? `<div class="op-head">
       <div class="op-main"><span class="op-action">${icon(stepIcon(row))}${esc(row.verb)}</span><span class="op-target" title="${esc(row.detail || row.name)}">${esc(row.detail || '—')}</span>${alertText?`<span class="op-alert-chip" title="${esc(alertText)}">${icon('alert')}<span>${esc(alertText)}</span></span>`:''}</div>
-      <div class="op-meta"><span class="op-role" title="${esc(row.role)}">会话 ${esc(row.role)}</span><time title="${day(row.t.ts)} ${time(row.t.ts)}">${time(row.t.ts)}</time></div></div>
-      <details class="op-details"${opDetailsOpen?' open':''}><summary>操作详情</summary><pre>${esc(JSON.stringify(row.t,null,2))}</pre></details>`
-      : '<span class="op-empty">没有匹配的操作</span>';
+      <div class="op-meta"><span class="op-role" title="${esc(row.role)}">${esc(t('replay.sessionLabel',{role:row.role}))}</span><time title="${day(row.t.ts)} ${time(row.t.ts)}">${time(row.t.ts)}</time></div></div>
+      <details class="op-details"${opDetailsOpen?' open':''}><summary>${esc(t('replay.opDetails'))}</summary><pre>${esc(JSON.stringify(row.t,null,2))}</pre></details>`
+      : `<span class="op-empty">${esc(t('replay.noMatchOp'))}</span>`;
     const details = $('#info .op-details');
     details?.addEventListener('toggle', ()=>{ opDetailsOpen = details.open; });
   }
@@ -150,7 +151,7 @@ async function review() {
   function stop() {
     clearInterval(timer);
     timer=null;
-    setControl($('#play'),'play','播放',false);
+    setControl($('#play'),'play',t('replay.play'),false);
   }
   function startTimer() {
     clearInterval(timer);
@@ -231,7 +232,7 @@ async function review() {
     const at = state.frames.findIndex(f=>f.row===current && f.side===side);
     if (at < 0) advance();
     else if (at===state.frames.length-1) select(state.frames[0].row,state.frames[0].side);
-    setControl($('#play'),'pause','暂停',true);
+    setControl($('#play'),'pause',t('replay.pause'),true);
     startTimer();
   };
   for (const k of ['before','after']) $('#'+k).onclick = ()=>select(state.current,k);
@@ -259,7 +260,7 @@ async function review() {
     const {current,side}=state;
     const previous=current.evidence?.[side];
     const dialog=document.createElement('dialog');
-    dialog.innerHTML='<form><h2>关键证据</h2><p><label>说明 <input name="caption" required maxlength="160"></label></p><p><label>判定 <select name="result"><option value="unknown">待核实</option><option value="pass">通过</option><option value="fail">失败</option></select></label></p><button type="button" id="cancelMark">取消</button> <button type="button" id="removeMark">移除标记</button> <button class="primary" type="submit">保存</button></form>';
+    dialog.innerHTML=`<form><h2>${esc(t('replay.evidenceTitle'))}</h2><p><label>${esc(t('replay.evidenceCaption'))} <input name="caption" required maxlength="160"></label></p><p><label>${esc(t('replay.evidenceResult'))} <select name="result"><option value="unknown">${esc(evidenceResultLabel('unknown'))}</option><option value="pass">${esc(evidenceResultLabel('pass'))}</option><option value="fail">${esc(evidenceResultLabel('fail'))}</option></select></label></p><button type="button" id="cancelMark">${esc(t('center.cancel'))}</button> <button type="button" id="removeMark">${esc(t('replay.removeMark'))}</button> <button class="primary" type="submit">${esc(t('replay.save'))}</button></form>`;
     main.append(dialog);
     const form=dialog.querySelector('form');
     form.elements.caption.value=previous?.title||'';
@@ -290,7 +291,7 @@ async function review() {
     if (await deleteRun(run)) location.replace('./');
   };
   if ($('#finish')) $('#finish').onclick = async ()=>{
-    const summary = prompt('标记执行结束，可填写备注。');
+    const summary = prompt(t('replay.finishPrompt'));
     if (summary!==null) { await change('finish',summary); location.reload(); }
   };
   const cover = rows.find(r=>r.before===run.cover || r.after===run.cover);

@@ -1,3 +1,5 @@
+import { t } from './center-i18n.mjs';
+
 export function createPreview(box, screenUrl, isCut) {
   const screenPreloads = new Map();
   let screenKey = '', screenToken = 0;
@@ -15,14 +17,14 @@ export function createPreview(box, screenUrl, isCut) {
       screenKey = '';
       box.style.backgroundImage = '';
       box.classList.remove('blending');
-      box.replaceChildren('暂无截图');
+      box.replaceChildren(t('center.noScreenshot'));
       return;
     }
     if (screenKey === key) return;
     let img = box.querySelector('img');
     if (!img) {
       img = new Image();
-      img.alt = '步骤截图';
+      img.alt = t('replay.stepShotAlt');
       img.decoding = 'async';
       box.replaceChildren(img);
     }

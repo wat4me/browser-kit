@@ -5,101 +5,514 @@
 <title>Browser Kit Studio</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#172539;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
-header,nav,footer,.row,.tabs,.line,#tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{background:#112438;color:white;padding:15px 2.4vw}strong{font-size:16px}
-header strong{letter-spacing:.1px}header em{font-style:normal;color:#9bb0c6;font-weight:400}
-#name{border-left:1px solid #48576a;padding-left:16px;margin-left:6px;color:#d4deed;font:14px monospace}
-#mode{margin-left:auto;color:#7be8d1;font-size:13px}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(314px,26vw,410px);gap:18px;padding:20px 2.4vw}
-section,aside{background:white;border-radius:13px;border:1px solid #d8e0ea;overflow:hidden;align-self:start;box-shadow:0 3px 8px #14243a06}
-nav,footer,.row,#tools{padding:14px 16px}button,input,select{border:1px solid #d6dde7;color:inherit;border-radius:7px;background:white;padding:8px 12px;font:inherit;min-width:0}
-button{cursor:pointer;font-weight:550}button:hover,button.chosen{background:#e6f6f2;color:#086b5f}button:disabled{opacity:.5;cursor:default}
-#toggle{background:#087567;color:white;border-color:#087567}#toggle.active{background:#b35219;border-color:#b35219}
-#stage{position:relative;background:#24344a;overflow:hidden}#preview{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;outline-offset:-3px}
+:root{
+  --bg:#f0f3f7;
+  --surface:#ffffff;
+  --surface-2:#f7f9fc;
+  --surface-3:#eef2f7;
+  --border:#d8e0ea;
+  --border-subtle:#e9eef4;
+  --text:#162335;
+  --text-2:#3f5268;
+  --text-muted:#64748b;
+  --accent:#087567;
+  --accent-hover:#066055;
+  --accent-soft:#e6f6f2;
+  --accent-text:#066257;
+  --danger:#b42336;
+  --danger-soft:#feecee;
+  --warn:#925206;
+  --warn-soft:#fff4d6;
+  --canvas:#1c293a;
+  --shadow:0 1px 2px rgba(15,28,46,.04),0 4px 12px rgba(15,28,46,.04);
+  --shadow-lg:0 12px 32px rgba(12,24,40,.18);
+  --radius:10px;
+  --radius-sm:7px;
+  --header-bg:#0f2134;
+  --scroll-thumb:#c4cedb;
+  --scroll-thumb-hover:#9aa8ba;
+  color-scheme:light;
+}
+:root.dark,body.dark{
+  --bg:#0c1622;
+  --surface:#152333;
+  --surface-2:#1b2c40;
+  --surface-3:#22364d;
+  --border:#2c4056;
+  --border-subtle:#223346;
+  --text:#e6edf6;
+  --text-2:#c4d2e3;
+  --text-muted:#8fa3ba;
+  --accent:#149985;
+  --accent-hover:#1ab19a;
+  --accent-soft:#163d3f;
+  --accent-text:#7ee6cc;
+  --danger:#f87171;
+  --danger-soft:#3d1f26;
+  --warn:#f8cb74;
+  --warn-soft:#44341c;
+  --canvas:#0a121d;
+  --shadow:0 1px 3px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.18);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.45);
+  --scroll-thumb:#32475f;
+  --scroll-thumb-hover:#455e7b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--text);
+  font:13.5px/1.45 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+*::-webkit-scrollbar{width:7px;height:7px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+
+header,nav,footer,.row,.tabs,.line,#tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{
+  flex:none;
+  height:48px;
+  padding:0 18px;
+  background:var(--header-bg);
+  color:#f4f8fc;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  flex-wrap:nowrap;
+  gap:10px;
+}
+header img{flex:none;border-radius:6px}
+header strong{font-size:15px;font-weight:650;letter-spacing:.1px;white-space:nowrap}
+header em{font-style:normal;color:#93aac2;font-weight:400}
+#name{
+  border-left:1px solid rgba(255,255,255,.18);
+  padding-left:12px;
+  margin-left:2px;
+  color:#dce6f3;
+  font:500 13px ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+#mode{
+  margin-left:auto;
+  padding:3px 10px;
+  border-radius:99px;
+  background:rgba(123,232,209,.12);
+  border:1px solid rgba(123,232,209,.28);
+  color:#83ecd7;
+  font-size:12px;
+  font-weight:500;
+  white-space:nowrap;
+  flex:none;
+}
+main{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(300px,var(--panel,360px),44%);
+  gap:14px;
+  min-width:0;
+  min-height:0;
+  height:100%;
+  flex:1;
+}
+section,aside{
+  background:var(--surface);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+}
+nav{
+  flex:none;
+  padding:9px 12px;
+  border-bottom:1px solid var(--border-subtle);
+  background:var(--surface);
+  gap:8px;
+}
+.line{
+  flex:none;
+  padding:6px 12px;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--border-subtle);
+  font-size:12px;
+  color:var(--text-muted);
+  gap:6px;
+}
+.nav-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-left:auto;
+  font-size:12px;
+  color:var(--text-muted);
+  min-width:0;
+  flex-wrap:wrap;
+}
+.nav-meta #dimensions{font:500 11.5px ui-monospace,Consolas,monospace;color:var(--text-2)}
+.nav-meta #feed{color:var(--accent-text);font-weight:500;margin-left:0}
+.zoom-group{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  background:var(--surface);
+}
+.zoom-group button{
+  border:0;
+  border-radius:0;
+  height:28px;
+  padding:0 10px;
+  font-size:12.5px;
+  background:transparent;
+}
+.zoom-group button+button{border-left:1px solid var(--border-subtle)}
+.line select,.line>button{height:28px;padding:0 10px;font-size:12.5px}
+.line select{padding-right:24px}
+.line #actual{margin-left:auto}
+
+button,input,select{
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  padding:6px 11px;
+  font:inherit;
+  min-width:0;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+button{cursor:pointer;font-weight:550;line-height:1.25}
+button:hover:not(:disabled),button.chosen{
+  background:var(--accent-soft);
+  border-color:color-mix(in srgb,var(--accent) 32%,var(--border));
+  color:var(--accent-text);
+}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);
+  outline-offset:1px;
+}
+button:disabled{opacity:.48;cursor:default}
+
+nav>button,nav summary{height:32px;padding:0 12px;display:inline-flex;align-items:center;font-size:13px}
+#toggle{background:var(--accent);color:#fff;border-color:var(--accent)}
+#toggle:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+#toggle.active{background:#b84f14;border-color:#b84f14;color:#fff}
+#toggle.active:hover:not(:disabled){background:#9c4210;border-color:#9c4210;color:#fff}
+
+#viewport{
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  display:flex;
+  padding:12px;
+  background:var(--canvas);
+  overscroll-behavior:contain;
+}
+#stage{
+  position:relative;
+  flex:none;
+  margin:auto;
+  width:100%;
+  background:#111b28;
+  border-radius:6px;
+  overflow:hidden;
+  box-shadow:0 6px 24px rgba(0,0,0,.32);
+}
+#stage:not(.ready){aspect-ratio:16/9}
+#preview{
+  display:block;
+  width:100%;
+  height:auto;
+  opacity:0;
+  transition:opacity .15s ease;
+  outline-offset:-3px;
+}
+#preview.ready{opacity:1}
 #preview.manual{cursor:crosshair;outline:3px solid #e48b42}
 #mark{position:absolute;pointer-events:none;border:2px solid #0878ed;background:#308aff24;box-shadow:0 0 0 2px #fff8;border-radius:5px}
-#mark span{position:absolute;left:-2px;bottom:100%;background:#0868cd;color:white;padding:1px 6px;border-radius:4px 4px 0 0;font:12px monospace}
-small,#message,time,#status,#feed{color:#617186;font-size:12px}#message.error,.fail small{color:#b32638}
-footer,#tools{border-top:1px solid #edf0f4}input{flex:1}#events,#controls{max-height:calc(100vh - 252px);min-height:280px;overflow:auto;scrollbar-width:thin}
-article{padding:13px 16px 13px 36px;border-top:1px solid #edf0f4;position:relative}
-article:before{position:absolute;content:"";width:8px;height:8px;border-radius:50%;background:#159986;left:16px;top:21px}
-article.fail:before{background:#db5361}article b{font:600 14px ui-monospace,monospace}time{float:right}
-article button{font-size:12px;padding:4px 10px;margin:8px 6px 0 0}article small{display:block;margin-top:4px}
-.tabs{padding:0 14px;gap:20px;border-bottom:1px solid #e2e8ef}.tabs button{border:none;border-radius:0;padding:16px 2px 13px;border-bottom:3px solid transparent;color:#64748b}
-.tabs button.chosen{border-color:#078474;color:#087567;background:white}.tabs small{padding:2px 6px;background:#edf2f6;border-radius:5px}
-.line{padding:10px 16px;background:#f8fafc;border-block:1px solid #e1e7ef;font-size:12px;color:#53677e}
-#feed{margin-left:auto;color:#097464}#summary{padding:16px;display:grid;gap:10px}
-#tags{display:flex;gap:6px;flex-wrap:wrap}#tags span{background:#eff4fa;padding:5px 9px;border-radius:6px;font-size:12px;color:#375370}#tags span.warn{color:#955008;background:#fff2cf}
-#controls button{width:100%;text-align:left;display:block;border:0;border-top:1px solid #edf0f4;border-radius:0;padding:11px 16px;overflow-wrap:anywhere}
-#controls small{display:block;font-weight:400;margin-top:4px}code{color:#097464;background:#e1f5ef;padding:2px 6px;border-radius:4px;margin-right:7px}
-#events:empty:before,#controls:empty:before{display:block;padding:32px;color:#718296;text-align:center;content:'暂无匹配项'}
-#search,select{font-size:13px}#expand{margin-left:auto}main.wide{grid-template-columns:1fr}main.wide aside{display:none}main.wide section{max-width:1500px;width:100%;margin:auto}
-[hidden]{display:none!important}@media(max-width:870px){main{grid-template-columns:1fr}#events,#controls{max-height:420px}nav{gap:6px}nav button{padding:7px;font-size:13px}}
-#viewport{overflow:auto;max-height:72vh;background:#24344a;overscroll-behavior:contain}
-#preview{aspect-ratio:auto 16/9}#stage{margin:auto}
+#mark span{position:absolute;left:-2px;bottom:100%;background:#0868cd;color:#fff;padding:1px 6px;border-radius:4px 4px 0 0;font:11.5px ui-monospace,Consolas,monospace}
+
 #overlay{position:absolute;inset:0;pointer-events:none}
-#overlay div{position:absolute;border:1.5px solid #007f70;background:#12c6a012;box-shadow:0 0 0 1px #fff8}
-#overlay span{position:absolute;left:-1px;top:-1px;background:#006858;color:#fff;font:11px monospace;padding:1px 4px;border-radius:0 0 4px 0}
-#overlay .temporary{border-color:#b76300;background:#ffae1514}
+#overlay div{position:absolute;border:1.5px solid #008978;background:#12c6a014;box-shadow:0 0 0 1px #fff8}
+#overlay span{position:absolute;left:-1px;top:-1px;background:#006858;color:#fff;font:11px ui-monospace,Consolas,monospace;padding:1px 4px;border-radius:0 0 4px 0}
+#overlay .temporary{border-color:#c66d00;background:#ffae1516}
 #overlay .temporary span{background:#924c00}
 #ime{position:absolute;pointer-events:none;opacity:0;width:2px;height:18px;padding:0;border:0;resize:none;overflow:hidden}
-#zoom{font-variant-numeric:tabular-nums}
-section:fullscreen{overflow:auto;border:0;border-radius:0}
-section:fullscreen #viewport{max-height:calc(100vh - 160px)}
+#zoom{font-variant-numeric:tabular-nums;min-width:68px}
+
+#tools{
+  flex:none;
+  padding:9px 12px;
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-2);
+}
+#summary{
+  flex:none;
+  padding:8px 12px;
+  border-top:1px solid var(--border-subtle);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  background:var(--surface);
+}
+#summary #heading{font-size:12.5px;font-weight:600;color:var(--text-2);white-space:nowrap}
+#tags{display:flex;gap:5px;flex-wrap:wrap;min-width:0}
+#tags span{
+  background:var(--surface-3);
+  padding:2px 8px;
+  border-radius:5px;
+  font-size:11.5px;
+  color:var(--text-2);
+}
+#tags span.warn{color:var(--warn);background:var(--warn-soft)}
+footer{
+  flex:none;
+  padding:7px 12px;
+  border-top:1px solid var(--border-subtle);
+  background:var(--surface-2);
+}
+small,#message,time,#status,#feed{color:var(--text-muted);font-size:12px}
+#message.error,.fail small{color:var(--danger)}
+input{flex:1}
+
+.tabs{
+  flex:none;
+  padding:0 12px;
+  gap:16px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.tabs button{
+  border:0;
+  border-radius:0;
+  padding:11px 2px 9px;
+  border-bottom:2.5px solid transparent;
+  color:var(--text-muted);
+  background:transparent;
+  font-size:13px;
+}
+.tabs button:hover:not(:disabled){background:transparent;color:var(--text);border-color:transparent}
+.tabs button.chosen{border-color:var(--accent);color:var(--accent-text);background:transparent}
+.tabs small{
+  padding:1px 6px;
+  margin-left:3px;
+  background:var(--surface-3);
+  color:var(--text-2);
+  border-radius:99px;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+.tabs button.chosen small{background:var(--accent-soft);color:var(--accent-text)}
+
+.row{
+  flex:none;
+  padding:10px 12px;
+  border-bottom:1px solid var(--border-subtle);
+  background:var(--surface-2);
+  gap:6px;
+  flex-wrap:nowrap;
+}
+#search,#filter,#rescan{height:32px;padding:0 10px;font-size:12.5px}
+#filter{flex:none;max-width:128px}
+
+#events,#controls{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+article{
+  padding:10px 12px 10px 28px;
+  border-bottom:1px solid var(--border-subtle);
+  position:relative;
+  transition:background-color .12s ease;
+}
+article:hover{background:var(--surface-2)}
+article:before{
+  position:absolute;
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#149985;
+  left:12px;
+  top:15px;
+}
+article.fail:before{background:#dc4c5b}
+.event-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+article b{
+  font:600 12.5px ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:var(--text);
+  overflow-wrap:anywhere;
+}
+.cmd-raw{
+  margin-left:5px;
+  font:400 11px ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:var(--text-muted);
+}
+time{
+  flex:none;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  color:var(--text-muted);
+}
+article small{display:block;margin-top:2px;font-size:11.5px}
+.event-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+article button{
+  font-size:11.5px;
+  padding:3px 9px;
+  border-radius:6px;
+  font-weight:500;
+  background:var(--surface-2);
+  border-color:var(--border);
+}
+
+#controls button{
+  width:100%;
+  text-align:left;
+  display:block;
+  border:0;
+  border-bottom:1px solid var(--border-subtle);
+  border-radius:0;
+  padding:10px 12px;
+  overflow-wrap:anywhere;
+  background:transparent;
+}
+#controls button:hover:not(:disabled){background:var(--accent-soft)}
+#controls small{display:block;font-weight:400;margin-top:3px;font-size:11.5px}
+code{
+  color:var(--accent-text);
+  background:var(--accent-soft);
+  padding:1px 6px;
+  border-radius:4px;
+  margin-right:6px;
+  font:500 11.5px ui-monospace,Consolas,monospace;
+}
+#events:empty:before,#controls:empty:before{
+  display:block;
+  padding:36px 16px;
+  color:var(--text-muted);
+  text-align:center;
+  font-size:12.5px;
+  content:var(--empty-list,'暂无匹配项');
+}
+#older{
+  flex:none;
+  border:0;
+  border-top:1px solid var(--border-subtle);
+  border-radius:0;
+  padding:8px;
+  font-size:12px;
+  color:var(--text-2);
+  background:var(--surface-2);
+}
+
+main.wide,.studio-wide main{grid-template-columns:minmax(0,1fr)}
+main.wide aside,.studio-wide main aside{display:none}
+section:fullscreen{border:0;border-radius:0;height:100%}
+section:fullscreen #viewport{padding:0}
+[hidden]{display:none!important}
 /* workspace styles */
 </style>
-<header><img src="logo.svg" width="30" height="30" alt="">
-<strong>Browser Kit <em>Studio</em></strong><span id="name"></span><span id="mode">正在连接</span>
-<button id="sessionsToggle" hidden>会话列表</button><button id="theme">暗色</button></header>
+<body>
+<script>
+try{
+  const raw=document.cookie.split('; ').find(p=>p.startsWith('bk_studio_layout='))
+  const p=raw?JSON.parse(decodeURIComponent(raw.slice(17)))||{}:{}
+  if(p.dark===true){document.documentElement.classList.add('dark');document.body.classList.add('dark')}
+  if(p.collapsed===true)document.documentElement.classList.add('sessions-collapsed')
+  if(p.wide===true)document.documentElement.classList.add('studio-wide')
+  if(p.width)document.documentElement.style.setProperty('--panel',p.width+'px')
+}catch{}
+</script>
+<header><img src="logo.svg" width="26" height="26" alt="">
+<strong>Browser Kit <em>Studio</em></strong><span id="name"></span><span id="mode" data-i18n="studio.connecting">正在连接</span>
+<button id="sessionsToggle" data-i18n="studio.sessionsToggle">会话列表</button><button id="langToggle" type="button" aria-label="切换为英文">EN</button><button id="theme" data-i18n="theme.dark">暗色</button></header>
 <div id="desk">
-<div id="sessionsPanel" hidden><b>本地会话</b><button id="reloadSessions">刷新</button><div id="sessionList"></div></div>
+<div id="sessionsPanel"><div class="panel-head"><b data-i18n="studio.localSessions">本地会话</b><button id="reloadSessions" data-i18n="studio.refresh">刷新</button></div><div id="sessionList"></div></div>
 <main>
 <section>
-<nav><button id="toggle" disabled>接管页面</button><button id="capture">保存截图</button><button id="live" hidden>返回实时画面</button>
-<details id="moreTools"><summary>更多</summary><div>
-  <label><input type="checkbox" id="autoShots">自动截图</label>
-  <label><input type="checkbox" id="keepOpen">保持浏览器打开</label>
-  <button id="showCommands">快捷命令</button><button id="showTrace">查看 Trace</button><button id="reconnect">重连画面</button>
-</div></details><button id="expand">放大画面</button></nav>
+<nav>
+  <button id="toggle" disabled data-i18n="studio.takeOver">接管页面</button>
+  <button id="capture" data-i18n="studio.saveShot">保存截图</button>
+  <button id="live" hidden data-i18n="studio.backLive">返回实时画面</button>
+  <details id="moreTools"><summary data-i18n="studio.more">更多</summary><div>
+    <label><input type="checkbox" id="autoShots"><span data-i18n="studio.autoShots">自动截图</span></label>
+    <label><input type="checkbox" id="keepOpen"><span data-i18n="studio.keepOpen">保持浏览器打开</span></label>
+    <button id="showCommands" data-i18n="studio.quickCmd">快捷命令</button><button id="showTrace" data-i18n="studio.viewTrace">查看 Trace</button><button id="reconnect" data-i18n="studio.reconnect">重连画面</button>
+  </div></details>
+  <div class="nav-meta"><span id="dimensions" data-i18n="studio.viewport">浏览器视口</span><span id="status"></span><span id="feed"></span></div>
+  <button id="expand" data-i18n="studio.expand">放大画面</button>
+</nav>
 <form id="quickBar" hidden>
-  <div><input id="quickInput" aria-label="快捷命令" autocomplete="off" spellcheck="false" placeholder="snap --compact"><button id="runQuick">执行</button>
-  <button type="button" id="hideQuick" aria-label="收起快捷命令">×</button></div>
-  <small>先用 snap 获取命令栏专用编号。接管后可执行 click e1、fill e2 "hello world" 等操作。</small>
+  <div><input id="quickInput" aria-label="快捷命令" data-i18n-aria="studio.quickCmd" autocomplete="off" spellcheck="false" placeholder="snap --compact"><button id="runQuick" data-i18n="studio.run">执行</button>
+  <button type="button" id="hideQuick" aria-label="收起快捷命令" data-i18n-aria="studio.collapseQuick">×</button></div>
+  <small data-i18n="studio.quickHint">先用 snap 获取命令栏专用编号。接管后可执行 click e1、fill e2 "hello world" 等操作。</small>
   <pre id="quickResult" hidden></pre>
 </form>
-<dialog id="traceDialog" aria-label="当前会话 Trace"><div><b>当前会话 Trace</b><button id="copyTrace">复制 JSON</button><button id="closeTrace">关闭</button></div><pre id="traceBody"></pre></dialog>
-<div class="line"><span id="dimensions">浏览器视口</span><span id="status"></span><span id="feed"></span></div>
+<dialog id="traceDialog" aria-label="当前会话 Trace" data-i18n-aria="studio.currentTrace"><div><b data-i18n="studio.currentTrace">当前会话 Trace</b><button id="copyTrace" data-i18n="studio.copyJson">复制 JSON</button><button id="closeTrace" data-i18n="studio.close">关闭</button></div><pre id="traceBody"></pre></dialog>
 <div class="line">
-<select id="boxes" aria-label="控件框"><option value="off">关闭控件框</option><option value="all">全部控件框</option><option value="hover">悬停控件框</option></select>
-<button id="smaller" aria-label="缩小">−</button><button id="zoom" title="适应窗口">适应窗口</button><button id="larger" aria-label="放大">+</button>
-<button id="actual">原始尺寸</button><button id="full">全屏</button>
+  <select id="boxes" aria-label="控件框" data-i18n-aria="studio.boxesAria"><option value="off" data-i18n="studio.boxesOff">关闭控件框</option><option value="all" data-i18n="studio.boxesAll">全部控件框</option><option value="hover" data-i18n="studio.boxesHover">悬停控件框</option></select>
+  <div class="zoom-group">
+    <button id="smaller" aria-label="缩小" data-i18n-aria="studio.zoomOut">−</button><button id="zoom" title="适应窗口" data-i18n-title="studio.fitWindow">适应窗口</button><button id="larger" aria-label="放大" data-i18n-aria="studio.zoomIn">+</button>
+  </div>
+  <button id="actual" data-i18n="studio.actualSize">原始尺寸</button><button id="full" data-i18n="studio.fullscreen">全屏</button>
 </div>
 <div id="viewport"><div id="stage"><img id="preview" tabindex="0" alt="浏览器画面" draggable="false"><div id="overlay"></div><div id="mark" hidden><span></span></div>
-<textarea id="ime" aria-label="向接管页面输入" autocomplete="off" spellcheck="false" tabindex="-1" disabled></textarea></div></div>
-<div id="tools" hidden><select id="tabs" aria-label="切换标签页" hidden></select><input id="text" type="password" autocomplete="off" placeholder="向页面焦点输入文字"><button id="send">输入</button><input id="note" maxlength="300" placeholder="交还备注（可选）"></div>
-<div id="summary"><b id="heading">页面概览</b><div id="tags"></div></div>
-<footer><span id="message" role="status">预览模式下，页面由命令行控制。</span></footer>
+<textarea id="ime" aria-label="向接管页面输入" data-i18n-aria="studio.imeAria" autocomplete="off" spellcheck="false" tabindex="-1" disabled></textarea></div></div>
+<div id="tools" hidden><select id="tabs" aria-label="切换标签页" data-i18n-aria="studio.switchTabAria" hidden></select><input id="text" type="password" autocomplete="off" placeholder="向页面焦点输入文字" data-i18n-placeholder="studio.inputPlaceholder"><button id="send" data-i18n="studio.send">输入</button><input id="note" maxlength="300" placeholder="交还备注（可选）" data-i18n-placeholder="studio.notePlaceholder"></div>
+<div id="summary"><b id="heading" data-i18n="studio.pageSummary">页面概览</b><div id="tags"></div></div>
+<footer><span id="message" role="status" data-i18n="studio.defaultMsg">预览模式下，页面由命令行控制。</span></footer>
 </section>
 <aside>
-<div class="tabs"><button id="timeline" class="chosen">操作时间线 <small id="total">0</small></button><button id="inspector">控件 <small id="count">0</small></button></div>
-<div class="row"><input id="search" type="search" aria-label="搜索" placeholder="搜索操作或编号"><select id="filter" aria-label="筛选操作"><option value="">全部</option><option value="cli">CLI</option><option value="studio">人工</option><option value="fail">执行错误</option><option value="warn">步骤警告</option><option value="storage">保存失败</option><option value="image">有截图</option></select><button id="rescan" hidden>刷新</button></div>
-<button id="follow" hidden>↑ 回到最新</button>
+<div class="tabs"><button id="timeline" class="chosen"><span data-i18n="studio.tabTimeline">操作时间线</span> <small id="total">0</small></button><button id="inspector"><span data-i18n="studio.tabControls">控件</span> <small id="count">0</small></button></div>
+<div class="row"><input id="search" type="search" aria-label="搜索" data-i18n-aria="studio.searchAria" placeholder="搜索操作或编号" data-i18n-placeholder="studio.searchTimelinePlaceholder"><select id="filter" aria-label="筛选操作" data-i18n-aria="studio.filterAria"><option value="" data-i18n="studio.filterAll">全部</option><option value="cli" data-i18n="studio.filterCli">CLI</option><option value="studio" data-i18n="studio.filterStudio">人工</option><option value="fail" data-i18n="studio.filterFail">执行错误</option><option value="warn" data-i18n="studio.filterWarn">步骤警告</option><option value="storage" data-i18n="studio.filterStorage">保存失败</option><option value="image" data-i18n="studio.filterImage">有截图</option></select><button id="rescan" hidden data-i18n="studio.refresh">刷新</button></div>
+<button id="follow" hidden data-i18n="studio.followLatest">↑ 回到最新</button>
 <div id="controlTools" hidden><b id="chosenControl"></b>
-<div><button data-action="click">点击</button><button data-action="dblclick">双击</button><button data-action="rightclick">右键</button><button data-action="hover">悬停</button></div>
-<div><input id="fieldValue" type="password" autocomplete="off" placeholder="替换控件内容"><button data-action="fill">填写</button></div></div>
-<div id="events"></div><button id="older" hidden>加载更早记录</button><div id="controls" hidden></div>
-<label id="widthLabel">侧栏宽度 <input id="panelWidth" type="range" min="310" max="580" value="370" step="10"></label>
+<div><button data-action="click" data-i18n="studio.click">点击</button><button data-action="dblclick" data-i18n="studio.dblclick">双击</button><button data-action="rightclick" data-i18n="studio.rightclick">右键</button><button data-action="hover" data-i18n="studio.hover">悬停</button></div>
+<div><input id="fieldValue" type="password" autocomplete="off" placeholder="替换控件内容" data-i18n-placeholder="studio.fieldPlaceholder"><button data-action="fill" data-i18n="studio.fill">填写</button></div></div>
+<div id="events"></div><button id="older" hidden data-i18n="studio.loadOlder">加载更早记录</button><div id="controls" hidden></div>
+<label id="widthLabel"><span data-i18n="studio.panelWidth">侧栏宽度</span> <input id="panelWidth" type="range" min="310" max="580" value="370" step="10"></label>
 </aside>
 </main>
 </div>
 <script>
+/* studio i18n */
 const $ = id => document.getElementById(id)
 const token = location.hash.slice(1) || sessionStorage.getItem('studio')
 const viewer = crypto.randomUUID()
 if (token) sessionStorage.setItem('studio',token)
 history.replaceState(null,'','/')
-let paused = false, review = '', last = '', stopped = false, ready = false
+let paused = false, review = '', last = '', stopped = false, ready = false, lastState = null, lastFeedMode = ''
 let cursor, timelineRows=[], older=false, more=false, busy=false
+function applyStudioI18n(){
+  document.documentElement.lang=getLang()==='en'?'en':'zh-CN'
+  document.title=t('app.studioTitle')
+  document.documentElement.style.setProperty('--empty-list',JSON.stringify(t('studio.emptyList')))
+  for(const el of document.querySelectorAll('[data-i18n]'))el.textContent=t(el.dataset.i18n)
+  for(const el of document.querySelectorAll('[data-i18n-placeholder]'))el.placeholder=t(el.dataset.i18nPlaceholder)
+  for(const el of document.querySelectorAll('[data-i18n-title]'))el.title=t(el.dataset.i18nTitle)
+  for(const el of document.querySelectorAll('[data-i18n-aria]'))el.setAttribute('aria-label',t(el.dataset.i18nAria))
+  $('preview').alt=t('studio.previewAlt')
+  $('langToggle').textContent=t('app.langSwitch')
+  $('langToggle').setAttribute('aria-label',t('app.langSwitchAria'))
+  $('theme').textContent=t(document.body.classList.contains('dark')?'theme.light':'theme.dark')
+  $('expand').textContent=t(document.querySelector('main').classList.contains('wide')?'studio.restoreLayout':'studio.expand')
+  $('full').textContent=t(document.fullscreenElement?'studio.exitFullscreen':'studio.fullscreen')
+  $('search').placeholder=t(inspecting?'studio.searchControlsPlaceholder':'studio.searchTimelinePlaceholder')
+  if(!lastState)$('mode').textContent=t('studio.connecting')
+  if(lastFeedMode)$('feed').textContent=t(lastFeedMode==='masked'?'studio.feedMasked':lastFeedMode==='cdp'?'studio.feedCdp':'studio.feedStatic')
+}
 addEventListener('pagehide',()=>{
   if(paused) fetch('/api',{method:'POST',keepalive:true,headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({cmd:'release',viewer})}).catch(()=>{})
 })
@@ -111,19 +524,18 @@ function message(text,error=false){
 }
 async function api(cmd,params={}){
   const response = await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({cmd,viewer,...params})})
-  if(!response.ok) throw Error('访问已失效，请重新执行 show')
+  if(!response.ok) throw Error(t('studio.authExpired'))
   const data = await response.json()
   if(!data.ok) throw Error([data.error,data.hint].filter(Boolean).join(' · '))
   return data
 }
 let latest, inspecting=false, selected='', scanning=false, scanTime=0
-const roles={searchbox:'搜索框',spinbutton:'数字框',file:'文件',listbox:'选项列表',menuitemcheckbox:'复选菜单项',menuitemradio:'单选菜单项',button:'按钮',checkbox:'复选框',switch:'开关',textbox:'输入框',combobox:'组合框',treeitem:'树节点',tab:'标签',menuitem:'菜单项',radio:'单选框',option:'选项',link:'链接',slider:'滑块'}
 function states(c){
   const result=[]
-  for(const [key,label] of Object.entries({disabled:'禁用',required:'必填',invalid:'校验失败',readonly:'只读',sensitive:'隐私字段',inDialog:'弹窗内',offscreen:'视口外',obscured:'中心被遮挡',selected:'已选中',draggable:'可拖动'}))if(c[key])result.push(label)
-  if(c.checked!=null)result.push(c.checked==='mixed'?'部分选中':c.checked?'已勾选':'未勾选')
-  if(c.expanded!=null)result.push(c.expanded?'展开':'折叠')
-  if(c.pressed!=null)result.push(c.pressed?'已按下':'未按下')
+  for(const key of ['disabled','required','invalid','readonly','sensitive','inDialog','offscreen','obscured','selected','draggable'])if(c[key])result.push(stateLabel(key))
+  if(c.checked!=null)result.push(stateLabel(c.checked==='mixed'?'mixed':c.checked?'checked':'unchecked'))
+  if(c.expanded!=null)result.push(stateLabel(c.expanded?'expanded':'collapsed'))
+  if(c.pressed!=null)result.push(stateLabel(c.pressed?'pressed':'unpressed'))
   return result.join(' · ')
 }
 function controlKey(c){
@@ -142,6 +554,10 @@ function highlight(){
   mark.firstChild.textContent=control.ref||control.temporary
   mark.firstChild.style.bottom=box.y<28?'0':'100%'
 }
+function setPreviewReady(on){
+  $('preview').classList.toggle('ready',on)
+  $('stage').classList.toggle('ready',on)
+}
 function list(){
   const term=$('search').value.trim().toLowerCase()
   if(!inspecting){
@@ -155,20 +571,20 @@ function list(){
   const pane=$('controls')
   const frag=document.createDocumentFragment()
   for(const c of latest.controls){
-    const description=[roles[c.role]||c.role,c.frame==='main'?'主页面':c.frame,c.row,c.description,states(c)].filter(Boolean).join(' · ')
+    const description=[roleLabel(c.role),c.frame==='main'?t('studio.mainPage'):c.frame,c.row,c.description,states(c)].filter(Boolean).join(' · ')
     if(![c.ref,c.temporary,c.role,c.label,description].join(' ').toLowerCase().includes(term))continue
     const button=document.createElement('button')
     const ref=document.createElement('code')
     ref.textContent=c.ref||c.temporary
     const meta=document.createElement('small')
     meta.textContent=description
-    button.append(ref,c.label||'未命名',meta)
+    button.append(ref,c.label||t('studio.unnamed'),meta)
     button.classList.toggle('chosen',controlKey(c)===selected)
     button.onclick=()=>{
       selected=controlKey(c)===selected?'':controlKey(c)
       highlight()
-      if(!c.ref)message(c.temporary+' 仅用于本次预览。交还后执行 snap 获取 CLI 编号。')
-      else message(c.offscreen?'该控件在视口外，请先滚动页面。':selected?'已标出 '+c.ref+'，未执行点击。':'已取消标记。')
+      if(!c.ref)message(t('studio.temporaryHint',{id:c.temporary}))
+      else message(c.offscreen?t('studio.offscreenHint'):selected?t('studio.markedControl',{id:c.ref}):t('studio.unmarkedControl'))
       for(const item of pane.children)item.classList.toggle('chosen',!!selected&&item===button)
     }
     frag.append(button)
@@ -186,11 +602,34 @@ function switchView(value){
   $('events').hidden=$('filter').hidden=value
   $('controls').hidden=$('rescan').hidden=!value
   $('search').value=''
-  $('search').placeholder=value?'搜索编号、名称、行或状态':'搜索操作或编号'
+  $('search').placeholder=t(value?'studio.searchControlsPlaceholder':'studio.searchTimelinePlaceholder')
   selected=''
   highlight()
   list()
   if(value)observe()
+}
+function renderSummary(){
+  if(!latest)return
+  const ctx=latest.context,vp=latest.viewport
+  $('dimensions').textContent=vp?vp.width+' × '+vp.height:t('studio.viewport')
+  $('heading').textContent=ctx.flatMap(x=>x.headings||[])[0]||t('studio.pageSummary')
+  $('count').textContent=latest.controls.length
+  $('tags').replaceChildren()
+  function tag(text,warn=false){
+    const span=document.createElement('span')
+    span.textContent=text
+    if(warn)span.className='warn'
+    $('tags').append(span)
+  }
+  tag(t('studio.controlsCount',{n:latest.controls.length}))
+  const hidden=latest.controls.filter(c=>c.offscreen).length
+  if(hidden)tag(t('studio.offscreenCount',{n:hidden}))
+  if(latest.signals.includes('mask'))tag(t('studio.pageLoading'),true)
+  for(const f of ctx){
+    for(const dialog of f.dialogs||[])tag(t('studio.dialogTag',{text:dialog}),true)
+    for(const alert of f.alerts||[])tag(alert,true)
+    for(const tbl of f.tables||[])tag(t('studio.tableTag',{rows:tbl.rows,cols:tbl.columns.length}))
+  }
 }
 async function observe(){
   if(scanning||review||document.hidden)return
@@ -204,31 +643,11 @@ async function observe(){
     latest=data
     drawBoxes()
     scanTime=Date.now()
-    const ctx=data.context
-    const vp=data.viewport
-    $('dimensions').textContent=vp?vp.width+' × '+vp.height:'浏览器视口'
-    $('heading').textContent=ctx.flatMap(x=>x.headings||[])[0]||'页面概览'
-    $('count').textContent=data.controls.length
-    $('tags').replaceChildren()
-    function tag(text,warn=false){
-      const span=document.createElement('span')
-      span.textContent=text
-      if(warn)span.className='warn'
-      $('tags').append(span)
-    }
-    tag(data.controls.length+' 个控件')
-    const hidden=data.controls.filter(c=>c.offscreen).length
-    if(hidden)tag(hidden+' 个在视口外')
-    if(data.signals.includes('mask'))tag('加载中',true)
-    for(const f of ctx){
-      for(const dialog of f.dialogs||[])tag('弹窗 · '+dialog,true)
-      for(const alert of f.alerts||[])tag(alert,true)
-      for(const t of f.tables||[])tag('表格 · '+t.rows+' 行 / '+t.columns.length+' 列')
-    }
-    if(selected && !data.controls.some(c=>controlKey(c)===selected)){selected='';message('目标已变化，请重新选择控件。')}
+    renderSummary()
+    if(selected && !data.controls.some(c=>controlKey(c)===selected)){selected='';message(t('studio.targetChanged'))}
     if(inspecting && JSON.stringify(prev?.controls)!==JSON.stringify(data.controls))list()
     highlight()
-  }catch{ $('mark').hidden=true; $('overlay').replaceChildren(); $('heading').textContent='暂时无法读取页面' }
+  }catch{ $('mark').hidden=true; $('overlay').replaceChildren(); $('heading').textContent=t('studio.cannotReadPage') }
   finally{scanning=false}
 }
 $('inspector').onclick=()=>switchView(true)
@@ -237,24 +656,26 @@ $('search').oninput=$('filter').onchange=()=>{list();$('events').scrollTop=0;upd
 $('rescan').onclick=observe
 $('expand').onclick=()=>{
   const wide=document.querySelector('main').classList.toggle('wide')
-  $('expand').textContent=wide?'恢复布局':'放大画面'
+  document.documentElement.classList.toggle('studio-wide',wide)
+  $('expand').textContent=t(wide?'studio.restoreLayout':'studio.expand')
 }
 function render(data){
+  lastState=data
   workspaceState(data)
   paused = data.paused && data.owned
   $('name').textContent = data.name
-  $('mode').textContent = data.locked?'其他窗口正在控制':paused?'● 人工控制':data.paused?'已暂停，等待接管':'● 实时预览'
-  $('status').textContent = review?'历史截图':data.shots?'自动截图已开启':'自动截图已关闭'
+  $('mode').textContent = t(data.locked?'studio.modeLocked':paused?'studio.modeHuman':data.paused?'studio.modePaused':'studio.modeLive')
+  $('status').textContent = t(review?'studio.statusReview':data.shots?'studio.statusShotsOn':'studio.statusShotsOff')
   $('toggle').disabled = busy || !!review || data.locked
-  $('toggle').textContent = paused?'交还控制权':data.paused?'继续接管':'接管页面'
+  $('toggle').textContent = t(paused?'studio.handBack':data.paused?'studio.resumeTakeOver':'studio.takeOver')
   $('toggle').classList.toggle('active',paused)
   $('tools').hidden = !paused || !!review
   const tabs=$('tabs')
   tabs.hidden=data.tabs.length<2
-  const key=JSON.stringify(data.tabs)
+  const key=JSON.stringify([getLang(),data.tabs])
   if(tabs.dataset.key!==key){
     tabs.dataset.key=key
-    tabs.replaceChildren(...data.tabs.map(t=>new Option('标签页 '+t.id,t.id,t.active,t.active)))
+    tabs.replaceChildren(...data.tabs.map(tb=>new Option(t('studio.tabItem',{id:tb.id}),tb.id,tb.active,tb.active)))
   }
   $('live').hidden = !review
   $('capture').disabled = !!review
@@ -262,7 +683,7 @@ function render(data){
   ime.disabled=!paused || !!review
   if(ime.disabled)ime.value=''
   updateTools()
-  const seq = [data.history.at(-1)?.seq,data.history.length,data.revision,paused].join('/')
+  const seq = [getLang(),data.history.at(-1)?.seq,data.history.length,data.revision,paused].join('/')
   more=data.total>data.history.length
   $('older').hidden=inspecting||!more
   $('older').disabled=older
@@ -277,25 +698,41 @@ function render(data){
   const boundary=pane.getBoundingClientRect().top
   const anchor=top>3 && [...pane.children].find(el=>!el.hidden && el.getBoundingClientRect().bottom>boundary)
   const offset=anchor && anchor.getBoundingClientRect().top
-  for(const [filter,caption,match] of [
-    ['fail','执行错误',e=>!e.ok],['warn','步骤警告',e=>e.warnings?.length],['storage','保存失败',e=>e.storageErrors?.length]
-  ])$('filter').querySelector('[value='+filter+']').textContent=caption+' ('+data.history.filter(match).length+')'
+  for(const [filter,labelKey,match] of [
+    ['fail','studio.filterFail',e=>!e.ok],['warn','studio.filterWarn',e=>e.warnings?.length],['storage','studio.filterStorage',e=>e.storageErrors?.length]
+  ])$('filter').querySelector('[value='+filter+']').textContent=t(labelKey)+' ('+data.history.filter(match).length+')'
   $('events').replaceChildren()
+  const zh=getLang()==='zh'
   for(const event of data.history.slice().reverse()){
     const row = document.createElement('article')
     row.classList.toggle('fail',!event.ok)
     row.dataset.seq=event.seq
     row.dataset.filters=[event.source,event.ok?'':'fail',event.before||event.after?'image':'',
       event.warnings?.length?'warn':'',event.storageErrors?.length?'storage':''].join(' ')
-    const make = (tag,text) => { const el = document.createElement(tag); el.textContent=text; row.append(el); return el }
-    make('time',new Date(event.at).toLocaleTimeString())
-    make('b','#'+event.seq+'  '+event.cmd+(event.params?.count?' × '+event.params.count:''))
-    make('small',event.source+' · '+(event.ok?'完成':event.error))
+    const make = (tag,text,parent=row) => { const el = document.createElement(tag); el.textContent=text; parent.append(el); return el }
+    const head=document.createElement('div')
+    head.className='event-head'
+    row.append(head)
+    const titleEl=document.createElement('b')
+    const verb=actionLabel(event.cmd)
+    titleEl.textContent='#'+event.seq+' '+verb+(zh && verb!==event.cmd?'':'')
+    if(zh && verb!==event.cmd){
+      const raw=document.createElement('span')
+      raw.className='cmd-raw'
+      raw.textContent=event.cmd
+      titleEl.append(raw)
+    }
+    if(event.params?.count)titleEl.append(' × '+event.params.count)
+    head.append(titleEl)
+    make('time',new Date(event.at).toLocaleTimeString(),head)
+    make('small',sourceLabel(event.source)+' · '+(event.ok?t('studio.stepDone'):errorLabel(event.error)))
     if(event.hint)make('small',event.hint)
-    if(event.warnings?.length)make('small','步骤警告 · '+event.warnings.join(' · ')).className='warning'
-    if(event.storageErrors?.length)make('small','保存失败 · '+event.storageErrors.join(' · ')).className='storage-error'
+    if(event.warnings?.length)make('small',t('studio.stepWarn')+' · '+event.warnings.map(warningLabel).join(' · ')).className='warning'
+    if(event.storageErrors?.length)make('small',t('studio.stepStorageError')+' · '+event.storageErrors.map(storageErrorLabel).join(' · ')).className='storage-error'
+    const actions=document.createElement('div')
+    actions.className='event-actions'
     for(const side of ['before','after']) if(event[side]){
-      make('button',side==='before'?'操作前':event.before?'操作后':'截图').onclick = async () => {
+      make('button',t(side==='before'?'studio.shotBefore':event.before?'studio.shotAfter':'studio.shotSingle'),actions).onclick = async () => {
         const file = review = event[side]
         updateTools()
         ime.disabled=true
@@ -310,25 +747,29 @@ function render(data){
         ready = false
         try{
           const image = await api('image',{file})
-          if(review===file) $('preview').src='data:image/jpeg;base64,'+image.data
+          if(review===file){
+            $('preview').src='data:image/'+(/\.png$/i.test(file)?'png':'jpeg')+';base64,'+image.data
+            setPreviewReady(true)
+          }
         }catch(e){message(e.message,true)}
       }
     }
-    if(event.before && event.after)make('button','前后对比').onclick=async()=>{
+    if(event.before && event.after)make('button',t('studio.compare'),actions).onclick=async()=>{
       try{
-        const imgs=await Promise.all([event.before,event.after].map(async file=>'data:image/jpeg;base64,'+(await api('image',{file})).data))
+        const imgs=await Promise.all([event.before,event.after].map(async file=>'data:image/'+(/\.png$/i.test(file)?'png':'jpeg')+';base64,'+(await api('image',{file})).data))
         compareShots(...imgs,event.seq)
       }catch(e){message(e.message,true)}
     }
     if(paused && event.ok && event.source!=='browser' && event.cmd!=='eval'){
-      make('button','删除').onclick=async()=>{
-        if(!confirm('从时间线和后续导出中删除步骤 #'+event.seq+' 及关联关键证据？操作无法撤销。原始日志和截图仍保留。'))return
+      make('button',t('studio.delete'),actions).onclick=async()=>{
+        if(!confirm(t('studio.confirmDeleteStep',{seq:event.seq})))return
         if(await act('delete-step',{seq:event.seq,at:event.at})){
           if(review && [event.before,event.after].includes(review)) $('live').click()
-          message('已删除步骤 #'+event.seq)
+          message(t('studio.deletedStep',{seq:event.seq}))
         }
       }
     }
+    if(actions.childNodes.length)row.append(actions)
     $('events').append(row)
   }
   list()
@@ -354,14 +795,16 @@ async function stream(){
         pending=lines.pop()
         if(!lines.length||review||document.hidden||controller.signal.aborted)continue
         const frame=JSON.parse(lines.at(-1))
-        $('feed').textContent=frame.mode==='masked'?'隐私遮挡':frame.mode==='cdp'?'CDP 实时流':'静态画面'
+        lastFeedMode=frame.mode
+        $('feed').textContent=t(frame.mode==='masked'?'studio.feedMasked':frame.mode==='cdp'?'studio.feedCdp':'studio.feedStatic')
         $('preview').src='data:image/jpeg;base64,'+frame.data
+        setPreviewReady(true)
         ready=true
         highlight()
       }
     }catch{ready=false}
     ready=false
-    if(!review && !stopped)$('feed').textContent='等待连接'
+    if(!review && !stopped)$('feed').textContent=t('studio.feedConnecting')
     await new Promise(r=>setTimeout(r,400))
   }
 }
@@ -384,8 +827,8 @@ async function refresh(){
   }catch(e){
     ready=false
     if(stopped)return
-    if(e instanceof TypeError){stopped=true;$('mode').textContent='连接已断开';$('toggle').disabled=true}
-    message(stopped?'会话已断开，请检查命令行状态。':e.message,true)
+    if(e instanceof TypeError){stopped=true;$('mode').textContent=t('studio.modeDisconnected');$('toggle').disabled=true}
+    message(stopped?t('studio.disconnectedMsg'):e.message,true)
   }
   if(!stopped) setTimeout(refresh,850)
 }
@@ -425,11 +868,11 @@ $('toggle').onclick=async()=>{
     paused=!resume
     $('note').value=$('text').value=''
     ime.disabled=resume
-    message(resume?'已交还。旧引用已失效，请重新获取快照。':'点击画面中的输入框可直接输入中文。按住 Alt 滚动可移动本地画面。')
+    message(t(resume?'studio.handedBackMsg':'studio.takeoverMsg'))
   }
   busy=false
 }
-$('capture').onclick=async()=>{if(await act('capture'))message('截图已保存到本地。')}
+$('capture').onclick=async()=>{if(await act('capture'))message(t('studio.shotSavedMsg'))}
 $('tabs').onchange=async()=>{
   ready=false
   if(!await act('select-tab',{windowId:Number($('tabs').value)})) $('tabs').dataset.key=''
@@ -452,7 +895,9 @@ image.onclick=image.oncontextmenu=e=>{
 }
 /* studio viewport */
 /* studio workspace */
+applyStudioI18n()
 stream()
 refresh()
 </script>
+</body>
 </html>

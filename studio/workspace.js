@@ -12,22 +12,39 @@ function saveLayout(){
   try {document.cookie=preferenceKey+'='+encodeURIComponent(JSON.stringify(settings))+'; Max-Age=31536000; Path=/; SameSite=Strict'} catch {}
 }
 function theme(dark){
+  document.documentElement.classList.toggle('dark',dark)
   document.body.classList.toggle('dark',dark)
-  $('theme').textContent=dark?'亮色':'暗色'
+  $('theme').textContent=t(dark?'theme.light':'theme.dark')
 }
 theme(prefs.dark===true)
 $('theme').onclick=()=>{theme(!document.body.classList.contains('dark'));saveLayout()}
+$('langToggle').onclick=()=>{
+  setLang(getLang()==='zh'?'en':'zh')
+  applyStudioI18n()
+  setZoom(zoom)
+  last=''
+  lastSessionSig=''
+  if(lastState)render(lastState)
+  renderSummary()
+  if(inspecting)list()
+  if(!$('sessionsPanel').hidden)loadSessions()
+}
 if(prefs.wide===true)$('expand').click()
 if(['hover','all','off'].includes(prefs.boxes))$('boxes').value=prefs.boxes
 if(Number.isFinite(prefs.zoom))setZoom(prefs.zoom)
 if(prefs.width)$('panelWidth').value=prefs.width
-function resizePanel(){main.style.setProperty('--panel',$('panelWidth').value+'px')}
+function resizePanel(){
+  main.style.setProperty('--panel',$('panelWidth').value+'px')
+  document.documentElement.style.setProperty('--panel',$('panelWidth').value+'px')
+}
 resizePanel()
+$('sessionsPanel').hidden=prefs.collapsed===true
+document.documentElement.classList.toggle('sessions-collapsed',prefs.collapsed===true)
 $('panelWidth').oninput=()=>{resizePanel();saveLayout()}
 $('boxes').addEventListener('change',saveLayout)
 for(const id of ['expand','smaller','larger','zoom','actual'])$(id).addEventListener('click',saveLayout)
 
-let workspaceName='', lastListing=0, readingSessions=false
+let workspaceName='', lastListing=0, readingSessions=false, lastSessionSig=''
 function workspaceState(data){
   if(!savingSettings){
     $('autoShots').checked=data.shots
@@ -39,21 +56,26 @@ function workspaceState(data){
     workspaceName=data.name
     $('sessionsToggle').hidden=false
     $('sessionsPanel').hidden=prefs.collapsed===true
+    document.documentElement.classList.toggle('sessions-collapsed',prefs.collapsed===true)
   }
   if(!$('sessionsPanel').hidden && !document.hidden && Date.now()-lastListing>6000)loadSessions()
 }
 $('sessionsToggle').onclick=()=>{
   prefs.collapsed=$('sessionsPanel').hidden=!$('sessionsPanel').hidden
+  document.documentElement.classList.toggle('sessions-collapsed',prefs.collapsed)
   if(!prefs.collapsed)loadSessions()
   saveLayout()
 }
-$('reloadSessions').onclick=loadSessions
+$('reloadSessions').onclick=()=>{lastSessionSig='';loadSessions()}
 async function loadSessions(){
   if(readingSessions)return
   readingSessions=true
   lastListing=Date.now()
   try {
     const {sessions}=await api('sessions')
+    const sig=JSON.stringify([getLang(),workspaceName,sessions.map(s=>[s.name,s.state,s.locked,s.projectName,s.runId,s.keepOpen,s.codeChanged,s.instance])])
+    if(sig===lastSessionSig)return
+    lastSessionSig=sig
     const buttons=sessions.map(s=>{
       const row=document.createElement('div')
       row.className='session-row'
@@ -62,27 +84,30 @@ async function loadSessions(){
       item.title=s.projectDir || s.name
       item.disabled=s.name===workspaceName || !['running','paused'].includes(s.state)
       item.classList.toggle('chosen',s.name===workspaceName)
-      sub.textContent=[{running:'运行中',paused:s.locked?'人工接管':'已暂停',legacy:'旧版',unavailable:'未连接',stale:'已失效'}[s.state]||s.state,
-        s.projectName,s.runId,s.keepOpen?'保持打开':'',s.codeChanged?'版本已变化':''].filter(Boolean).join(' · ')
+      const stateText={running:t('studio.sessionRunning'),paused:t(s.locked?'studio.sessionLocked':'studio.sessionPaused'),
+        legacy:t('studio.sessionLegacy'),unavailable:t('studio.sessionUnavailable'),stale:t('studio.sessionStale')}[s.state]||s.state
+      sub.textContent=[stateText,s.projectName,s.runId,s.keepOpen?t('studio.keepOpen'):'',s.codeChanged?t('live.hasUpdate'):''].filter(Boolean).join(' · ')
       item.append(sub)
       item.onclick=async()=>{
-        if(busy||queue.length||quickRunning){message('请等待当前操作完成。');return}
+        if(busy||queue.length||quickRunning){message(t('studio.waitCurrentOp'));return}
+        $('desk').classList.add('switching')
         try{
           const {studio}=await api('switch',{name:s.name,instance:s.instance})
           if(paused){await api('release');paused=false}
           location.assign(studio)
-        }catch(e){message(e.message,true)}
+        }catch(e){$('desk').classList.remove('switching');message(e.message,true)}
       }
       row.append(item)
       if(['running','paused','stale'].includes(s.state)){
         const clean=s.state==='stale',end=document.createElement('button')
+        const verb=t(clean?'studio.cleanBtn':'studio.closeBtn')
         end.className='session-end'
-        end.textContent=clean?'清理':'关闭'
-        end.setAttribute('aria-label',end.textContent+'会话 '+s.name)
+        end.textContent=verb
+        end.setAttribute('aria-label',t('studio.sessionActionAria',{verb,name:s.name}))
         end.onclick=async()=>{
-          if(busy || queue.length || quickRunning)return message('请等待当前操作完成。')
-          const question=clean?'清理「'+s.name+'」的失效记录？已保存的历史和截图会保留。':
-            (s.keepOpen?'已设置保持打开。确定强制关闭':'确定关闭')+'「'+s.name+'」的所有标签页？未保存的内容会丢失。'
+          if(busy || queue.length || quickRunning)return message(t('studio.waitCurrentOp'))
+          const question=clean?t('studio.confirmCleanSession',{name:s.name}):
+            t(s.keepOpen?'studio.confirmForceClose':'studio.confirmCloseSession',{name:s.name})
           if(!confirm(question))return
           end.disabled=true
           try{
@@ -91,16 +116,16 @@ async function loadSessions(){
               stopped=true
               paused=ready=false
               controller?.abort()
-              $('mode').textContent='会话已关闭'
+              $('mode').textContent=t('studio.modeClosed')
               $('feed').textContent=''
               $('preview').classList.remove('manual')
               $('tools').hidden=$('quickBar').hidden=true
               moreTools.open=false
               for(const control of document.querySelectorAll('#desk button,#desk input,#desk select,#ime'))control.disabled=true
               $('sessionList').replaceChildren()
-              message('当前会话已关闭，可从执行中心进入其他会话。')
+              message(t('studio.sessionClosedMsg'))
             }else{
-              message(s.name+(clean?' 记录已清理':' 已关闭'))
+              message(t(clean?'studio.sessionCleaned':'studio.sessionClosed',{name:s.name}))
               await loadSessions()
             }
           }catch(e){message(e.message,true);end.disabled=false}
@@ -131,7 +156,7 @@ for(const [id,setting] of [['autoShots','shots'],['keepOpen','keepOpen']]){
       const data=await api('settings',{[setting]:$(id).checked})
       $('autoShots').checked=data.shots
       $('keepOpen').checked=data.keepOpen
-      message('已更新当前会话设置。')
+      message(t('studio.settingsUpdated'))
       lastListing=0
     }catch(e){$(id).checked=!$(id).checked;message(e.message,true)}
     finally{savingSettings=false;$('autoShots').disabled=$('keepOpen').disabled=false}
@@ -142,12 +167,12 @@ $('reconnect').onclick=()=>{
   if(review)return
   ready=false
   controller?.abort()
-  $('feed').textContent='正在重连'
+  $('feed').textContent=t('studio.feedReconnecting')
 }
 $('showTrace').onclick=async()=>{
   moreTools.open=false
-  $('traceBody').textContent='正在读取…'
-  $('copyTrace').textContent='复制 JSON'
+  $('traceBody').textContent=t('studio.loading')
+  $('copyTrace').textContent=t('studio.copyJson')
   $('copyTrace').disabled=true
   $('traceDialog').showModal()
   try{
@@ -159,8 +184,8 @@ $('showTrace').onclick=async()=>{
 }
 $('closeTrace').onclick=()=>$('traceDialog').close()
 $('copyTrace').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('traceBody').textContent);$('copyTrace').textContent='已复制'}
-  catch{$('copyTrace').textContent='请手动复制'}
+  try{await navigator.clipboard.writeText($('traceBody').textContent);$('copyTrace').textContent=t('studio.copied')}
+  catch{$('copyTrace').textContent=t('studio.copyManual')}
 }
 const previousCommands=[]
 let historyIndex=0
@@ -182,10 +207,10 @@ $('quickBar').onsubmit=async e=>{
   e.preventDefault()
   const line=$('quickInput').value.trim(),result=$('quickResult')
   if(!line || quickRunning)return
-  if(review || queue.length || busy)return message('请先返回实时画面并等待操作完成。')
+  if(review || queue.length || busy)return message(t('studio.returnLiveFirst'))
   quickRunning=$('runQuick').disabled=true
   result.hidden=false
-  result.textContent='正在执行…'
+  result.textContent=t('studio.running')
   if(previousCommands.at(-1)!==line)previousCommands.push(line)
   if(previousCommands.length>50)previousCommands.shift()
   historyIndex=previousCommands.length
@@ -193,10 +218,10 @@ $('quickBar').onsubmit=async e=>{
   try{
     const data=await api('quick',{line})
     result.textContent=data.lines && !data.textChanges && !data.warnings && !data.warning ?
-      data.lines.join('\n') || '无控件变化' : JSON.stringify(data,null,2)
+      data.lines.join('\n') || t('studio.noControlDiff') : JSON.stringify(data,null,2)
     scanTime=0
   }catch(error){
-    result.textContent=error.message==='TAKEOVER_REQUIRED'?'请先接管页面，再执行操作。':error.message
+    result.textContent=error.message==='TAKEOVER_REQUIRED'?t('studio.takeoverFirst'):error.message
   }finally{
     quickRunning=$('runQuick').disabled=false
     result.scrollTop=0
@@ -225,7 +250,7 @@ for(const button of $('controlTools').querySelectorAll('button')){
     acting=true
     updateTools()
     if(await act('control',{action,id,value})){
-      message('已执行 '+id+' · '+button.textContent)
+      message(t('studio.executedControl',{id,action:button.textContent}))
       $('fieldValue').value=''
     }
     acting=false

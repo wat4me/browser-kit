@@ -97,7 +97,7 @@ browser-kit --run=orders --report
 - `show` 返回限本机使用的 Studio 链接，持有链接的人可以查看和接管页面，请勿分享链接及 ~/.browser-kit/.sessions 文件。Chrome 通过 CDP 推送 JPEG 帧，本机服务用带鉴权的 HTTP 流分发。多个查看窗口共用一个采集连接，慢客户端会丢帧。静止时会补帧，发现密码框、验证码框或插件隐私字段时改用遮挡截图。后台标签页和历史回看会暂停订阅。接管后可点按、滚动、向焦点控件输入文字、发送方向键及 Enter 等按键。其他独立窗口保持只读。接管窗口丢失时可用 `browser-kit -s=demo resume` 解除接管。
 - 接管时可以切换标签页、右键点击、直接键入字符，中文可用输入栏发送。窗口每 15 秒续期，刷新或关闭会尝试释放控制权。异常断开 75 秒后租约到期，自动化仍暂停。点击“继续接管”或在 CLI 执行 resume。交还后先用 snap 获取新引用和 previousHandoff，此前写操作会得到 HANDOFF_REQUIRES_SNAP。
 - status 默认返回最近 150 条记录。Studio 可加载更早记录，搜索只覆盖已加载内容。只有接管窗口能删除成功步骤，确认后同步当前时间线、任务归档、关键证据、启动时指定的 trace 文件及后续导出。剩余步骤保留原编号。删除失败时尝试回滚。删除不会撤销页面操作，也不会清除交接摘要、原始 JSONL、截图或独立导出。关闭后可从执行中心查看归档。
-- `--shots` 选择保存打开页面后和部分写操作前后的 JPEG。未启用时仅 capture 手动保存。文件位于 .browser-kit/任务名/，省略 --run 时位于 .browser-kit/_local/。关闭后可用 --report 输出合并时间线，按 before 和 after 文件名打开图片。
+- 命名会话默认开启自动截图（`--shots` / `--auto-shot`），保存打开页面后和部分写操作前后的 JPEG，可用 `--no-auto-shot` 停用。`screenshot` 手动截图也会同步归档到执行中心。文件位于 .browser-kit/任务名/，省略 --run 时位于 .browser-kit/_local/。关闭后可用 --report 输出合并时间线，按 before 和 after 文件名打开图片。
 - 截图遮挡密码框、一次性验证码输入框及插件 privateSelectors 命中的区域。普通文本、页面业务数据仍可能可见。仅在可信页面操作，使用模拟数据，按需清理本地文件。
 
 ## 执行中心、证据与离线回放
@@ -141,9 +141,9 @@ browser-kit run storage
 
 命名会话历史保存在启动会话的项目目录的 .browser-kit/.history。每个会话独立存储 session.trace.json、session.json 和 images。动作记录包括窗口、定位方式、候选选择器、唯一性、iframe 路径、异常类别和截图引用。优先选用稳定的测试属性和 ID。位置选择器可能随布局变化，使用前请复核。手工接管只记录动作种类和点击位置，不保留输入明文。页面属性、frame 名称仍可能带有业务标识，私密控件可通过插件指定 privateSelectors。
 
-- --auto-shot 等同于 --shots。--no-auto-shot 停用自动截图。--shot-dir=目录 可另存图片。启用自动截图时，操作前图在可获取坐标时标注目标框或操作点。截图失败时检查 warning。
+- 命名会话默认开启自动截图，--auto-shot 等同于 --shots，--no-auto-shot 可停用。`screenshot` 命令的输出也会同步归档到执行中心（不受自动截图开关影响）。--shot-dir=目录 可另存图片。启用自动截图时，操作前图在可获取坐标时标注目标框或操作点。截图失败时检查 warning。
 - --keep-open 使 close 保留会话，close --force 可显式关闭，close --finish 尝试结束任务。--trace-file=新文件 在启动时指定额外的 JSON 轨迹文件，不覆盖已存在的路径。
-- `browser-kit mine` 默认扫描本地任务，`browser-kit mine --dir=目录 --min-sessions=2 --md --out=mine.md` 输出分析报告。外部目录需要提供 *.trace.json，最多下探两层。
+- `browser-kit mine` 默认扫描本地任务，`browser-kit mine --dir=目录 --min-sessions=2 --since=14d --mark --md --out=mine.md` 输出分析报告。外部目录需要提供 *.trace.json，最多下探两层。支持 `--since=14d|24h|30m|ISO时间|last` 跳过过期文件（基于 mtime 与时间戳），`--mark` 将本次抽取时间记录到 `.browser-kit/.mine-state.json`，下次可直接用 `--since=last` 做增量抽取。
 - 公共转移比例为包含相邻动作 A→B 的会话数除以含 A 的会话数。过滤快照等观察步骤后，达到最少会话数且比例至少 65% 时列入公共候选。合并任务里的重复 sessionId 只计算一次。报告还列出异常类别、CSS 兜底、手动等待和不稳定定位器。候选需要人工验证，不能视为业务断言或成功率。
 
 ## 控件识别覆盖率与漏识别候选
@@ -153,8 +153,12 @@ browser-kit run storage
 ```powershell
 browser-kit mine --controls
 browser-kit mine --controls --min-sessions=3 --md --out=controls.md
+browser-kit mine --controls --since=last --unresolved --mark
+browser-kit mine --controls --prune=30d
 browser-kit mine --controls --dir=./saved-samples --min-sessions=1
 ```
+
+长期运行时，样本会记录当前扫描规则指纹 `ruleStamp`，`mine --controls` 会标记在较新样本中已被识别的候选（`resolvedLater: true`），加 `--unresolved` 可只查看仍未解决的漏识别候选。支持 `--since=SPAN|last` 跳过过期文件、`--mark` 更新 `.browser-kit/.mine-state.json` 水位线，以及 `--prune=30d` 清理过期的 `.jsonl` 样本文件。
 
 CLI 默认采集。新建命名会话时用 `browser-kit -s=demo open about:blank --no-learning` 可关闭本次会话的采集，管道模式用 `browser-kit --no-learning`。JS SDK 默认不写入学习样本，调用 `launch({learning:true})` 或 `createSession(page,{learning:{dir:'./saved-samples'}})` 启用。
 

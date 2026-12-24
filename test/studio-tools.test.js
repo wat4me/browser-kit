@@ -43,6 +43,10 @@ test('Studio menu, quick commands, Trace, reconnection and session controls',{ti
     if(!await page.locator('#moreTools').evaluate(el=>el.open))await page.click('#moreTools summary')
     await page.click('#'+id)
   }
+  assert.equal((await named('first',{cmd:'status'})).shots,true)
+  await menu('autoShots')
+  await page.waitForFunction(()=>!document.querySelector('#autoShots').checked)
+  assert.equal((await named('first',{cmd:'status'})).shots,false)
   await menu('autoShots')
   await menu('keepOpen')
   await page.waitForSelector('#keepOpen:enabled')
