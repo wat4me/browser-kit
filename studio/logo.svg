@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="Browser Kit">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#677cff"/>
+      <stop offset=".55" stop-color="#4146ee"/>
+      <stop offset="1" stop-color="#3424b7"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#62cfff"/>
+      <stop offset=".52" stop-color="#648cff"/>
+      <stop offset="1" stop-color="#7955ff"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#45f1d8"/>
+      <stop offset="1" stop-color="#009ccc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#blue)" d="M2 20Q2 5 17 5H46Q61 5 61 20V34Q61 37 58 35.7L50 32V21H13V41Q13 46 18 46H29.5L34 57H17Q2 57 2 42Z"/>
+  <path fill="url(#sky)" d="M2 31V20Q2 5 17 5H46Q61 5 61 20V31Q61 21 50 21H13Q2 21 2 31Z"/>
+  <g fill="white"><circle cx="13" cy="13" r="2.8"/><circle cx="22" cy="13" r="2.8"/></g>
+  <path fill="url(#aqua)" d="M28 31Q27 27 31 28L60 41Q64 43 59 45L49 48Q48 48 47 50L43 60Q41 64 39 60Z"/>
+</svg>

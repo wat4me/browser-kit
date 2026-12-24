@@ -5,9 +5,9 @@
   "description": "Local browser automation with record-aware controls, human handoff and offline review.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wat4me/browser-kit-.git"
+    "url": "git+https://github.com/wat4me/browser-kit.git"
   },
-  "bugs": "https://github.com/wat4me/browser-kit-/issues",
+  "bugs": "https://github.com/wat4me/browser-kit/issues",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -17,9 +17,11 @@
   },
   "exports": "./index.js",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "benchmark": "node test/benchmark.js"
   },
   "files": [
+    ".agents/skills/browser-kit",
     "cli.js",
     "index.js",
     "lib",

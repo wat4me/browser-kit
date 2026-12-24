@@ -1,4 +1,5 @@
 import {createRequire} from 'node:module'
+import {deleteStep} from '../lib/studio.js'
 const require=createRequire(import.meta.url)
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -29,6 +30,29 @@ test('evidence binds exact session, step and image side, invalid imports preserv
   runs.change({action:'finish',id:a.id});
   runs.change({action:'delete',ids:[a.id]});
 });
+
+test('live deletion removes only the matching session evidence and preserves independent exports',()=>{
+  const a=runs.begin('one','task'), b=runs.begin('two','',a.id)
+  const history=[{seq:3,at:'now',source:'studio',cmd:'pointer',ok:true,after:'shot.jpg'}]
+  for (const s of [a,b]) {
+    fs.writeFileSync(path.join(s.images,'shot.jpg'),'image')
+    s.persist({steps:[{seq:3,action:'pointer',screenshots:{after:'shot.jpg'}}],events:[]})
+  }
+  const evidence=[a,b].map(s=>({sid:s.sid,seq:3,side:'after',title:'proof',result:'pass'}))
+  runs.saveEvidence(a.id,evidence)
+  const traceFile=path.join(root,'extra.json')
+  fs.writeFileSync(traceFile,'{}')
+  const args={history,session:'demo',archive:a,traceFile}
+  assert.throws(()=>deleteStep(args,3,'old'),/STEP_NOT_FOUND/)
+  deleteStep(args,3,'now')
+  assert.equal(history.length,0)
+  assert.deepEqual(JSON.parse(fs.readFileSync(traceFile)).steps,[])
+  assert.deepEqual(runs.detail(a.id).evidence,[evidence[1]])
+  assert.ok(fs.existsSync(path.join(a.images,'shot.jpg')))
+  a.close()
+  b.close(false,true)
+  runs.change({action:'delete',ids:[a.id]})
+})
 
 test('parallel, resumed and repeated session names have independent lifetimes',()=>{
   const first = runs.begin('sender','task');

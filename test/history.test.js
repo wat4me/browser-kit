@@ -1,3 +1,4 @@
+import './isolated-home.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises'
@@ -62,6 +63,8 @@ test('independent sessions, evidence, review, export and Mine', {timeout:45000},
   server=await center()
   assert.equal((await fetch(new URL('/api/runs',server.url))).status,403)
   await page.goto(server.url)
+  const logo=await page.evaluate(()=>document.querySelector('link[rel=icon]').href)
+  assert.match((await fetch(logo)).headers.get('content-type'),/^image\/svg\+xml/)
   await page.getByText('查看回放').first().click()
   await page.waitForSelector('#keyOnly')
   await page.click('#markEvidence')
@@ -70,6 +73,10 @@ test('independent sessions, evidence, review, export and Mine', {timeout:45000},
   assert.equal((await run(['run','detail','order'])).evidence[0].title,'Verified online')
   await page.goto(pathToFileURL(join(dir,'report.html')).href)
   await page.waitForSelector('#keyOnly')
+  assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('.brand'),'::before').backgroundImage),/data:image\/svg\+xml;base64,/)
+  await page.click('#compare')
+  await page.waitForFunction(()=>[...document.querySelectorAll('.shot-comparison img')].filter(img=>img.naturalWidth>0).length===2)
+  await page.keyboard.press('Escape')
   await page.waitForFunction(()=>[...document.images].some(img=>img.naturalWidth>0))
   assert.equal(await page.locator('#keyOnly').isChecked(),true)
   assert.ok(await page.getByText('Verify selection',{exact:false}).count())

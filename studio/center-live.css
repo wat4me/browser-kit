@@ -1,0 +1,8 @@
+.live-home .badge.human{color:#7046af}
+.live-home #shot[href]{cursor:pointer}
+.live-home #shot:not([href]){cursor:default}
+.live-home #end-live:hover{color:var(--brand-danger);background:var(--brand-danger-soft)}
+.live-home [role=alert]{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--brand-danger-soft);color:var(--brand-danger);border-radius:var(--center-radius)}
+@media(max-width:850px){
+  .live-home .task-actions button{opacity:1}
+}

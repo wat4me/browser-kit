@@ -1,4 +1,4 @@
-import { main, $, statuses, esc, day, time, size, badge, picture, studioUrl, link, icon, productBar, deleteButton, deleteRun, viewShots, meta, api, change } from './center-common.mjs';
+import { runKey, runUrl, filterProjects, main, $, statuses, esc, day, time, size, badge, picture, studioUrl, link, icon, productBar, deleteButton, deleteRun, viewShots, meta, api, change } from './center-common.mjs';
 import { verbs, timeline } from './center-timeline.mjs';
 
 export async function center() {
@@ -26,13 +26,14 @@ export async function center() {
       <div class="row"><h2 id="toolsTitle">管理本地记录</h2><i></i><form method="dialog"><button autofocus>关闭</button></form></div>
       <div id="toolsBody"></div><p id="toolsMessage" role="status"></p>
     </dialog>`;
-  let runs, selected, version;
+  let allRuns = [], runs, selected, version, toolsProject;
   let lastList, frames = [], index = 0, browsing = false;
   function frame() {
     const item = frames[index];
+    const run = runs.find(r=>runKey(r)===selected);
     $('#shot').disabled = !item;
-    $('#shot').onclick = ()=>viewShots(selected,frames,item?.key);
-    $('#shot').innerHTML = item ? `<img src="${picture(selected,item.key)}" alt="步骤截图">` : `${icon('image')} 暂无截图`;
+    $('#shot').onclick = ()=>viewShots(run.id,frames,item?.key,run.projectId);
+    $('#shot').innerHTML = item ? `<img src="${picture(run.id,item.key,run.projectId)}" alt="步骤截图">` : `${icon('image')} 暂无截图`;
     $('#position').textContent = item?.label || '暂无截图';
     $('#older').disabled = index <= 0;
     $('#newer').disabled = index >= frames.length-1;
@@ -41,14 +42,14 @@ export async function center() {
     const peek = $('#peek');
     peek.hidden = !run;
     if (!run) { version = null; frames = []; return; }
-    const stamp = [run.id,run.updated,run.cover,run.status,run.evidence?.length].join(':');
+    const stamp = [runKey(run),run.updated,run.cover,run.status,run.evidence?.length].join(':');
     if (stamp === version) return;
-    const preserved = browsing && version?.startsWith(run.id+':') ? frames[index]?.key : null;
+    const preserved = browsing && version?.startsWith(runKey(run)+':') ? frames[index]?.key : null;
     browsing = !!preserved;
     version = stamp;
     const {key,project,hosts} = meta(run);
     const names = run.sessions.map(s=>s.name).join(' → ');
-    const info = {项目:project, 环境:hosts, 会话:names};
+    const info = {项目:run.projectDir || project, 环境:hosts, 会话:names};
     const active = run.sessions.filter(s=>s.active);
     const live = active.length===1
       ? `<a class="btn review-live" href="${esc(studioUrl(run,active[0]))}">${icon('monitor')}查看实时会话</a>`
@@ -58,7 +59,7 @@ export async function center() {
     peek.innerHTML = `<header class="detail-head">
       <div class="detail-title"><h2 title="${esc(run.task)}">${esc(run.task)}</h2>
       <div class="detail-sub">${badge(run)}<span>${run.steps} 步${run.evidence?.length?' · '+run.evidence.length+' 张关键证据':''}</span><time>${day(run.updated)} ${time(run.updated)}</time></div></div>
-      <div class="detail-actions">${live}<a class="btn primary" href="./?run=${run.id}">${icon('play')}查看回放</a></div>
+      <div class="detail-actions">${live}<a class="btn primary" href="${esc(runUrl(run))}">${icon('play')}查看回放</a></div>
       </header>
       <button id="shot" aria-label="放大截图"></button>
       <div class="row scrub"><button id="older" aria-label="上一张">${icon('back')}</button>
@@ -72,7 +73,7 @@ export async function center() {
     $('#older').onclick = ()=>{ if (index>0) { browsing=true; index--; frame(); } };
     $('#newer').onclick = ()=>{ if (index<frames.length-1) { browsing=true; index++; frame(); } };
     try {
-      const detail = await api('?id='+run.id);
+      const detail = await api('?id='+run.id,null,run.projectId);
       if (stamp !== version) return;
       const entries = timeline(detail);
       frames = entries.flatMap(row=>['before','after'].filter(side=>row[side]).map(side=>({
@@ -92,17 +93,18 @@ export async function center() {
     } catch { if (stamp===version) version = null; }
   }
   function render() {
+    runs = filterProjects(allRuns);
     const options = $('#recordOptions');
     const query = $('#q').value.trim().toLowerCase();
     options.classList.toggle('has-filters',!!($('#fav').checked || $('#date').value || $('#status').value || query));
     const rows = runs.filter(r => (!$('#fav').checked || r.favorite) && (!$('#date').value || day(r.updated) === $('#date').value)
       && (!$('#status').value || r.status === $('#status').value)
-      && [r.id,r.task,r.summary,...r.sessions.flatMap(s=>[s.name,s.project,s.host])].join(' ').toLowerCase().includes(query));
+      && [r.id,r.projectDir,r.task,r.summary,...r.sessions.flatMap(s=>[s.name,s.project,s.host])].join(' ').toLowerCase().includes(query));
     $('#count').textContent = rows.length;
     $('#dateText').textContent = $('#date').value || '全部更新日期';
     $('#clearDate').hidden = !$('#date').value;
     rows.sort((a,b)=>Number(b.status==='running')-Number(a.status==='running'));
-    if (!rows.some(r=>r.id===selected)) selected = rows[0]?.id;
+    if (!rows.some(r=>runKey(r)===selected)) selected = rows.length ? runKey(rows[0]) : null;
     let date = '';
     const html = rows.map(r=>{
       const d = r.status==='running' ? '正在执行' : day(r.updated);
@@ -110,22 +112,23 @@ export async function center() {
       const heading = date===d ? '' : `<h3>${label}</h3>`;
       date = d;
       const {project} = meta(r);
-      return heading + `<section class="task" data-run="${r.id}" title="双击查看回放">
-        <div class="caption"><div class="row"><a class="task-title" href="./?run=${r.id}" title="${esc(r.task)}">${esc(r.task)}</a>${badge(r)}</div>
-        <div class="facts"><span class="task-project" title="${esc(project||'本地')}">${icon('folder')}<span>${esc(project||'本地')}</span></span><span>${icon('layers')}${r.steps} 步</span><time>${time(r.updated)}</time></div></div>
-        <div class="task-actions"><button class="star" data-star="${r.id}" aria-pressed="${!!r.favorite}" title="${r.favorite?'取消收藏':'收藏'}">${icon('star')}</button>${deleteButton(r,true)}</div></section>`;
+      return heading + `<section class="task" data-run="${runKey(r)}" title="双击查看回放">
+        <div class="caption"><div class="row"><a class="task-title" href="${esc(runUrl(r))}" title="${esc(r.task)}">${esc(r.task)}</a>${badge(r)}</div>
+        <div class="facts"><span class="task-project" title="${esc(r.projectDir||project||'本地')}">${icon('folder')}<span>${esc(project||'本地')}</span></span><span>${icon('layers')}${r.steps} 步</span><time>${time(r.updated)}</time></div></div>
+        <div class="task-actions"><button class="star" data-star="${runKey(r)}" aria-pressed="${!!r.favorite}" title="${r.favorite?'取消收藏':'收藏'}">${icon('star')}</button>${deleteButton(r,true)}</div></section>`;
     }).join('') || `<section class="empty">${runs.length?'没有匹配的任务，请调整筛选条件。':'暂无任务。使用 browser-kit open 启动一次执行。'}</section>`;
     if (lastList !== html) {
       $('#list').innerHTML = html;
       lastList = html;
     }
     for (const card of $('#list').querySelectorAll('.task')) card.setAttribute('aria-current', String(card.dataset.run === selected));
-    preview(rows.find(r=>r.id===selected));
+    preview(rows.find(r=>runKey(r)===selected));
   }
   async function refresh() {
-    runs = await api();
+    allRuns = await api('',null,null);
     render();
   }
+  $('#projectFilter').onchange = render;
   $('.filters').oninput = render;
   $('#clearDate').onclick = ()=>{ $('#date').value=''; render(); };
   $('#list').onclick = e=>{
@@ -146,7 +149,7 @@ export async function center() {
     const card = e.target.closest('.task');
     if (!card || e.target.closest('.task-actions,label,input,button')) return;
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    location.href = './?run=' + encodeURIComponent(card.dataset.run);
+    location.href = card.querySelector('.task-title').href;
   };
   const options = $('#recordOptions');
   const optionsToggle = options.querySelector('summary');
@@ -162,7 +165,12 @@ export async function center() {
     $('#deleteRuns').disabled = count < 1;
   }
   async function loadTools() {
-    const storage = await api('/storage');
+    if (new Set(runs.map(r=>r.projectId)).size>1) {
+      toolsBody.textContent = '请先在顶部选择一个项目，再管理该项目的记录和设置。';
+      return;
+    }
+    toolsProject = runs[0]?.projectId;
+    const storage = await api('/storage',null,toolsProject);
     const {minutes,days,gb} = storage.config;
     const byId = new Map(runs.map(r=>[r.id,r]));
     const records = storage.rows.toReversed().filter(s=>byId.has(s.id));
@@ -209,7 +217,7 @@ export async function center() {
     e.preventDefault();
     const value = Object.fromEntries(['minutes','days','gb'].map(k=>[k,Number($('#'+k).value)]));
     return manageWork(async ()=>{
-      await change('settings',value);
+      await change('settings',value,null,toolsProject);
       await refresh();
       await loadTools();
       toolsMessage.textContent = '设置已保存。';
@@ -240,8 +248,8 @@ export async function center() {
     confirmDialog.remove();
     if (confirmDialog.returnValue !== 'confirm') return;
     await manageWork(async ()=>{
-      const result = await api('',{action,ids});
-      if (result.id) location.href='./?run='+result.id;
+      const result = await api('',{action,ids},toolsProject);
+      if (result.id) location.href=runUrl({id:result.id,projectId:toolsProject});
       else { await refresh(); await loadTools(); toolsMessage.textContent = `已删除 ${ids.length} 条记录。`; }
     });
   };
@@ -252,11 +260,12 @@ export async function center() {
   main.onclick = async e => {
     const {star,remove} = e.target.closest('button')?.dataset || {};
     if (remove) {
-      if (await deleteRun(runs.find(r=>r.id===remove))) await refresh();
+      if (await deleteRun(runs.find(r=>runKey(r)===remove))) await refresh();
       return;
     }
     if (star) {
-      await change('favorite',!runs.find(r=>r.id===star).favorite,star);
+      const run = runs.find(r=>runKey(r)===star);
+      await change('favorite',!run.favorite,run.id,run.projectId);
       await refresh();
     }
   };

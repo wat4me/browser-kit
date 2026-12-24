@@ -3,6 +3,7 @@ import { reviewHeader, groupedSteps } from './center-view.mjs';
 import { createPreview } from './center-preview.mjs';
 import { createPlayer } from './center-player.mjs';
 import { timeline } from './center-timeline.mjs';
+import { compareShots } from './center-compare.mjs';
 
 async function review() {
   let run = offline || await api('?id='+encodeURIComponent(id));
@@ -30,6 +31,7 @@ async function review() {
           <button id="before" type="button">操作前</button><button id="after" type="button">操作后</button>
         </span>
         ${offline?'':`<button id="markEvidence" class="btn" type="button">标为证据</button><button id="cover" class="icon-button" type="button" title="设为封面" aria-label="设为封面">${icon('image')}</button>`}
+        <button id="compare" class="btn" type="button" disabled>前后对比</button>
         <button id="zoom" type="button" class="icon-button" title="放大截图" aria-label="放大截图">${icon('expand')}</button>
       </div></div>
       <div class="stage-wrap"><button id="screen" class="work-stage" aria-label="放大截图"></button></div>
@@ -90,6 +92,7 @@ async function review() {
     };
     $('#jump').value = row?.n || '';
     paintProgress(row?.n || 1);
+    $('#compare').disabled=!(row?.before && row?.after);
     for (const k of ['before','after']) {
       $('#'+k).disabled = !row?.[k] || (keyOnly() && !row.selectedSides.includes(k));
       $('#'+k).classList.toggle('active',side===k && !!key);
@@ -232,6 +235,11 @@ async function review() {
     startTimer();
   };
   for (const k of ['before','after']) $('#'+k).onclick = ()=>select(state.current,k);
+  $('#compare').onclick=()=>{
+    stop();
+    const row=state.current;
+    compareShots(picture(id,row.before),picture(id,row.after),row.t.seq??row.n);
+  };
   document.onkeydown = e=>{
     if ($('dialog[open]')) return;
     const openMenu = menus.find(menu=>menu.open);
@@ -291,7 +299,8 @@ async function review() {
 }
 
 try {
-  if (id) await review();
+  if (!offline && new URLSearchParams(location.search).has('studio')) await (await import('./center-live.mjs')).live();
+  else if (id) await review();
   else await (await import('./center-list.mjs')).center();
 } catch (error) {
   main.textContent = error.message;

@@ -3,11 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Browser Kit Studio</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#172539;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
 header,nav,footer,.row,.tabs,.line,#tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header{background:#112438;color:white;padding:15px 2.4vw}strong{font-size:16px}
-header svg{color:#60e0c6}header strong{letter-spacing:.1px}header em{font-style:normal;color:#9bb0c6;font-weight:400}
+header strong{letter-spacing:.1px}header em{font-style:normal;color:#9bb0c6;font-weight:400}
 #name{border-left:1px solid #48576a;padding-left:16px;margin-left:6px;color:#d4deed;font:14px monospace}
 #mode{margin-left:auto;color:#7be8d1;font-size:13px}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(314px,26vw,410px);gap:18px;padding:20px 2.4vw}
 section,aside{background:white;border-radius:13px;border:1px solid #d8e0ea;overflow:hidden;align-self:start;box-shadow:0 3px 8px #14243a06}
@@ -34,32 +35,76 @@ article button{font-size:12px;padding:4px 10px;margin:8px 6px 0 0}article small{
 #events:empty:before,#controls:empty:before{display:block;padding:32px;color:#718296;text-align:center;content:'暂无匹配项'}
 #search,select{font-size:13px}#expand{margin-left:auto}main.wide{grid-template-columns:1fr}main.wide aside{display:none}main.wide section{max-width:1500px;width:100%;margin:auto}
 [hidden]{display:none!important}@media(max-width:870px){main{grid-template-columns:1fr}#events,#controls{max-height:420px}nav{gap:6px}nav button{padding:7px;font-size:13px}}
+#viewport{overflow:auto;max-height:72vh;background:#24344a;overscroll-behavior:contain}
+#preview{aspect-ratio:auto 16/9}#stage{margin:auto}
+#overlay{position:absolute;inset:0;pointer-events:none}
+#overlay div{position:absolute;border:1.5px solid #007f70;background:#12c6a012;box-shadow:0 0 0 1px #fff8}
+#overlay span{position:absolute;left:-1px;top:-1px;background:#006858;color:#fff;font:11px monospace;padding:1px 4px;border-radius:0 0 4px 0}
+#overlay .temporary{border-color:#b76300;background:#ffae1514}
+#overlay .temporary span{background:#924c00}
+#ime{position:absolute;pointer-events:none;opacity:0;width:2px;height:18px;padding:0;border:0;resize:none;overflow:hidden}
+#zoom{font-variant-numeric:tabular-nums}
+section:fullscreen{overflow:auto;border:0;border-radius:0}
+section:fullscreen #viewport{max-height:calc(100vh - 160px)}
+/* workspace styles */
 </style>
-<header><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="26" height="22" rx="5"/><path d="M2 11H28M7 8H9M11 8H13M14 15L20 21H16L14 25Z" /></svg>
-<strong>Browser Kit <em>Studio</em></strong><span id="name"></span><span id="mode">正在连接</span></header>
+<header><img src="logo.svg" width="30" height="30" alt="">
+<strong>Browser Kit <em>Studio</em></strong><span id="name"></span><span id="mode">正在连接</span>
+<button id="sessionsToggle" hidden>会话列表</button><button id="theme">暗色</button></header>
+<div id="desk">
+<div id="sessionsPanel" hidden><b>本地会话</b><button id="reloadSessions">刷新</button><div id="sessionList"></div></div>
 <main>
 <section>
-<nav><button id="toggle" disabled>接管页面</button><button id="capture">保存截图</button><button id="live" hidden>返回实时画面</button><button id="expand">放大画面</button></nav>
+<nav><button id="toggle" disabled>接管页面</button><button id="capture">保存截图</button><button id="live" hidden>返回实时画面</button>
+<details id="moreTools"><summary>更多</summary><div>
+  <label><input type="checkbox" id="autoShots">自动截图</label>
+  <label><input type="checkbox" id="keepOpen">保持浏览器打开</label>
+  <button id="showCommands">快捷命令</button><button id="showTrace">查看 Trace</button><button id="reconnect">重连画面</button>
+</div></details><button id="expand">放大画面</button></nav>
+<form id="quickBar" hidden>
+  <div><input id="quickInput" aria-label="快捷命令" autocomplete="off" spellcheck="false" placeholder="snap --compact"><button id="runQuick">执行</button>
+  <button type="button" id="hideQuick" aria-label="收起快捷命令">×</button></div>
+  <small>先用 snap 获取命令栏专用编号。接管后可执行 click e1、fill e2 "hello world" 等操作。</small>
+  <pre id="quickResult" hidden></pre>
+</form>
+<dialog id="traceDialog" aria-label="当前会话 Trace"><div><b>当前会话 Trace</b><button id="copyTrace">复制 JSON</button><button id="closeTrace">关闭</button></div><pre id="traceBody"></pre></dialog>
 <div class="line"><span id="dimensions">浏览器视口</span><span id="status"></span><span id="feed"></span></div>
-<div id="stage"><img id="preview" tabindex="0" alt="浏览器画面" draggable="false"><div id="mark" hidden><span></span></div></div>
-<div id="tools" hidden><input id="text" type="password" autocomplete="off" placeholder="向页面焦点输入文字"><button id="send">输入</button><input id="note" maxlength="300" placeholder="交还备注（可选）"></div>
+<div class="line">
+<select id="boxes" aria-label="控件框"><option value="off">关闭控件框</option><option value="all">全部控件框</option><option value="hover">悬停控件框</option></select>
+<button id="smaller" aria-label="缩小">−</button><button id="zoom" title="适应窗口">适应窗口</button><button id="larger" aria-label="放大">+</button>
+<button id="actual">原始尺寸</button><button id="full">全屏</button>
+</div>
+<div id="viewport"><div id="stage"><img id="preview" tabindex="0" alt="浏览器画面" draggable="false"><div id="overlay"></div><div id="mark" hidden><span></span></div>
+<textarea id="ime" aria-label="向接管页面输入" autocomplete="off" spellcheck="false" tabindex="-1" disabled></textarea></div></div>
+<div id="tools" hidden><select id="tabs" aria-label="切换标签页" hidden></select><input id="text" type="password" autocomplete="off" placeholder="向页面焦点输入文字"><button id="send">输入</button><input id="note" maxlength="300" placeholder="交还备注（可选）"></div>
 <div id="summary"><b id="heading">页面概览</b><div id="tags"></div></div>
 <footer><span id="message" role="status">预览模式下，页面由命令行控制。</span></footer>
 </section>
 <aside>
 <div class="tabs"><button id="timeline" class="chosen">操作时间线 <small id="total">0</small></button><button id="inspector">控件 <small id="count">0</small></button></div>
-<div class="row"><input id="search" type="search" aria-label="搜索" placeholder="搜索操作或编号"><select id="filter" aria-label="筛选操作"><option value="">全部</option><option value="cli">CLI</option><option value="studio">人工</option><option value="fail">失败</option><option value="image">有截图</option></select><button id="rescan" hidden>刷新</button></div>
-<div id="events"></div><div id="controls" hidden></div>
+<div class="row"><input id="search" type="search" aria-label="搜索" placeholder="搜索操作或编号"><select id="filter" aria-label="筛选操作"><option value="">全部</option><option value="cli">CLI</option><option value="studio">人工</option><option value="fail">执行错误</option><option value="warn">步骤警告</option><option value="storage">保存失败</option><option value="image">有截图</option></select><button id="rescan" hidden>刷新</button></div>
+<button id="follow" hidden>↑ 回到最新</button>
+<div id="controlTools" hidden><b id="chosenControl"></b>
+<div><button data-action="click">点击</button><button data-action="dblclick">双击</button><button data-action="rightclick">右键</button><button data-action="hover">悬停</button></div>
+<div><input id="fieldValue" type="password" autocomplete="off" placeholder="替换控件内容"><button data-action="fill">填写</button></div></div>
+<div id="events"></div><button id="older" hidden>加载更早记录</button><div id="controls" hidden></div>
+<label id="widthLabel">侧栏宽度 <input id="panelWidth" type="range" min="310" max="580" value="370" step="10"></label>
 </aside>
 </main>
+</div>
 <script>
 const $ = id => document.getElementById(id)
 const token = location.hash.slice(1) || sessionStorage.getItem('studio')
-const viewer = sessionStorage.getItem('viewer') || crypto.randomUUID()
-sessionStorage.setItem('viewer', viewer)
+const viewer = crypto.randomUUID()
 if (token) sessionStorage.setItem('studio',token)
 history.replaceState(null,'','/')
 let paused = false, review = '', last = '', stopped = false, ready = false
+let cursor, timelineRows=[], older=false, more=false, busy=false
+addEventListener('pagehide',()=>{
+  if(paused) fetch('/api',{method:'POST',keepalive:true,headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({cmd:'release',viewer})}).catch(()=>{})
+})
+setInterval(()=>{if(paused && !stopped) api('heartbeat').catch(()=>{paused=false})},15000)
+$('older').onclick=()=>{older=true; $('older').disabled=true}
 function message(text,error=false){
   $('message').textContent = text
   $('message').className = error?'error':''
@@ -68,7 +113,7 @@ async function api(cmd,params={}){
   const response = await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({cmd,viewer,...params})})
   if(!response.ok) throw Error('访问已失效，请重新执行 show')
   const data = await response.json()
-  if(!data.ok) throw Error(data.error)
+  if(!data.ok) throw Error([data.error,data.hint].filter(Boolean).join(' · '))
   return data
 }
 let latest, inspecting=false, selected='', scanning=false, scanTime=0
@@ -82,9 +127,10 @@ function states(c){
   return result.join(' · ')
 }
 function controlKey(c){
-  return c.ref||JSON.stringify([c.frame,c.role,c.label,c.row,c.box])
+  return c.ref||(latest?.interactive && c.temporary)||JSON.stringify([c.frame,c.role,c.label,c.row,c.box])
 }
 function highlight(){
+  updateTools()
   const mark=$('mark')
   mark.hidden=true
   if(!inspecting || review || !latest || !ready || !selected)return
@@ -93,7 +139,7 @@ function highlight(){
   if(!box || !vp || control.offscreen)return
   mark.hidden=false
   Object.assign(mark.style,{left:box.x/vp.width*100+'%',top:box.y/vp.height*100+'%',width:box.width/vp.width*100+'%',height:box.height/vp.height*100+'%'})
-  mark.firstChild.textContent=control.ref||control.role
+  mark.firstChild.textContent=control.ref||control.temporary
   mark.firstChild.style.bottom=box.y<28?'0':'100%'
 }
 function list(){
@@ -110,10 +156,10 @@ function list(){
   const frag=document.createDocumentFragment()
   for(const c of latest.controls){
     const description=[roles[c.role]||c.role,c.frame==='main'?'主页面':c.frame,c.row,c.description,states(c)].filter(Boolean).join(' · ')
-    if(![c.ref,c.role,c.label,description].join(' ').toLowerCase().includes(term))continue
+    if(![c.ref,c.temporary,c.role,c.label,description].join(' ').toLowerCase().includes(term))continue
     const button=document.createElement('button')
     const ref=document.createElement('code')
-    ref.textContent=c.ref||'未编号'
+    ref.textContent=c.ref||c.temporary
     const meta=document.createElement('small')
     meta.textContent=description
     button.append(ref,c.label||'未命名',meta)
@@ -121,7 +167,7 @@ function list(){
     button.onclick=()=>{
       selected=controlKey(c)===selected?'':controlKey(c)
       highlight()
-      if(!c.ref)message('当前控件暂无 CLI 引用。交还后执行 snap 获取新编号。')
+      if(!c.ref)message(c.temporary+' 仅用于本次预览。交还后执行 snap 获取 CLI 编号。')
       else message(c.offscreen?'该控件在视口外，请先滚动页面。':selected?'已标出 '+c.ref+'，未执行点击。':'已取消标记。')
       for(const item of pane.children)item.classList.toggle('chosen',!!selected&&item===button)
     }
@@ -133,6 +179,8 @@ function list(){
 }
 function switchView(value){
   inspecting=value
+  updateFollow()
+  $('older').hidden=value || !more
   $('timeline').classList.toggle('chosen',!value)
   $('inspector').classList.toggle('chosen',value)
   $('events').hidden=$('filter').hidden=value
@@ -151,7 +199,10 @@ async function observe(){
     const data=await api('perception')
     if(review)return
     const prev=latest
+    let temporary=0
+    for(const c of data.controls)if(!c.ref&&!c.temporary)c.temporary='v'+(++temporary)
     latest=data
+    drawBoxes()
     scanTime=Date.now()
     const ctx=data.context
     const vp=data.viewport
@@ -177,48 +228,78 @@ async function observe(){
     if(selected && !data.controls.some(c=>controlKey(c)===selected)){selected='';message('目标已变化，请重新选择控件。')}
     if(inspecting && JSON.stringify(prev?.controls)!==JSON.stringify(data.controls))list()
     highlight()
-  }catch{ $('mark').hidden=true; $('heading').textContent='暂时无法读取页面' }
+  }catch{ $('mark').hidden=true; $('overlay').replaceChildren(); $('heading').textContent='暂时无法读取页面' }
   finally{scanning=false}
 }
 $('inspector').onclick=()=>switchView(true)
 $('timeline').onclick=()=>switchView(false)
-$('search').oninput=$('filter').onchange=list
+$('search').oninput=$('filter').onchange=()=>{list();$('events').scrollTop=0;updateFollow()}
 $('rescan').onclick=observe
 $('expand').onclick=()=>{
   const wide=document.querySelector('main').classList.toggle('wide')
   $('expand').textContent=wide?'恢复布局':'放大画面'
 }
 function render(data){
-  paused = data.paused && !data.locked
+  workspaceState(data)
+  paused = data.paused && data.owned
   $('name').textContent = data.name
-  $('mode').textContent = data.locked?'其他窗口正在控制':paused?'● 人工控制':'● 实时预览'
+  $('mode').textContent = data.locked?'其他窗口正在控制':paused?'● 人工控制':data.paused?'已暂停，等待接管':'● 实时预览'
   $('status').textContent = review?'历史截图':data.shots?'自动截图已开启':'自动截图已关闭'
-  $('toggle').disabled = !!review || data.locked
-  $('toggle').textContent = paused?'交还控制权':'接管页面'
+  $('toggle').disabled = busy || !!review || data.locked
+  $('toggle').textContent = paused?'交还控制权':data.paused?'继续接管':'接管页面'
   $('toggle').classList.toggle('active',paused)
   $('tools').hidden = !paused || !!review
+  const tabs=$('tabs')
+  tabs.hidden=data.tabs.length<2
+  const key=JSON.stringify(data.tabs)
+  if(tabs.dataset.key!==key){
+    tabs.dataset.key=key
+    tabs.replaceChildren(...data.tabs.map(t=>new Option('标签页 '+t.id,t.id,t.active,t.active)))
+  }
   $('live').hidden = !review
   $('capture').disabled = !!review
   $('preview').classList.toggle('manual',paused && !review)
-  const seq = data.history.at(-1)?.seq || 0
+  ime.disabled=!paused || !!review
+  if(ime.disabled)ime.value=''
+  updateTools()
+  const seq = [data.history.at(-1)?.seq,data.history.length,data.revision,paused].join('/')
+  more=data.total>data.history.length
+  $('older').hidden=inspecting||!more
+  $('older').disabled=older
   $('summary').hidden=!!review
   $('inspector').disabled=!!review
-  if(seq!==last || Date.now()-scanTime>(inspecting?1000:4000))observe()
+  if(seq!==last || Date.now()-scanTime>(inspecting || $('boxes').value!=='off'?1000:4000))observe()
   if(last === seq) return
   last = seq
-  $('total').textContent = seq
+  $('total').textContent = data.total
+  const pane=$('events')
+  const top=pane.scrollTop
+  const boundary=pane.getBoundingClientRect().top
+  const anchor=top>3 && [...pane.children].find(el=>!el.hidden && el.getBoundingClientRect().bottom>boundary)
+  const offset=anchor && anchor.getBoundingClientRect().top
+  for(const [filter,caption,match] of [
+    ['fail','执行错误',e=>!e.ok],['warn','步骤警告',e=>e.warnings?.length],['storage','保存失败',e=>e.storageErrors?.length]
+  ])$('filter').querySelector('[value='+filter+']').textContent=caption+' ('+data.history.filter(match).length+')'
   $('events').replaceChildren()
-  for(const event of data.history.reverse()){
+  for(const event of data.history.slice().reverse()){
     const row = document.createElement('article')
     row.classList.toggle('fail',!event.ok)
-    row.dataset.filters=[event.source,event.ok?'':'fail',event.before||event.after?'image':''].join(' ')
+    row.dataset.seq=event.seq
+    row.dataset.filters=[event.source,event.ok?'':'fail',event.before||event.after?'image':'',
+      event.warnings?.length?'warn':'',event.storageErrors?.length?'storage':''].join(' ')
     const make = (tag,text) => { const el = document.createElement(tag); el.textContent=text; row.append(el); return el }
     make('time',new Date(event.at).toLocaleTimeString())
-    make('b','#'+event.seq+'  '+event.cmd)
+    make('b','#'+event.seq+'  '+event.cmd+(event.params?.count?' × '+event.params.count:''))
     make('small',event.source+' · '+(event.ok?'完成':event.error))
+    if(event.hint)make('small',event.hint)
+    if(event.warnings?.length)make('small','步骤警告 · '+event.warnings.join(' · ')).className='warning'
+    if(event.storageErrors?.length)make('small','保存失败 · '+event.storageErrors.join(' · ')).className='storage-error'
     for(const side of ['before','after']) if(event[side]){
       make('button',side==='before'?'操作前':event.before?'操作后':'截图').onclick = async () => {
         const file = review = event[side]
+        updateTools()
+        ime.disabled=true
+        $('overlay').replaceChildren()
         $('mark').hidden=true
         $('summary').hidden=true
         $('inspector').disabled=true
@@ -233,9 +314,27 @@ function render(data){
         }catch(e){message(e.message,true)}
       }
     }
+    if(event.before && event.after)make('button','前后对比').onclick=async()=>{
+      try{
+        const imgs=await Promise.all([event.before,event.after].map(async file=>'data:image/jpeg;base64,'+(await api('image',{file})).data))
+        compareShots(...imgs,event.seq)
+      }catch(e){message(e.message,true)}
+    }
+    if(paused && event.ok && event.source!=='browser' && event.cmd!=='eval'){
+      make('button','删除').onclick=async()=>{
+        if(!confirm('从时间线和后续导出中删除步骤 #'+event.seq+' 及关联关键证据？操作无法撤销。原始日志和截图仍保留。'))return
+        if(await act('delete-step',{seq:event.seq,at:event.at})){
+          if(review && [event.before,event.after].includes(review)) $('live').click()
+          message('已删除步骤 #'+event.seq)
+        }
+      }
+    }
     $('events').append(row)
   }
   list()
+  const restored=anchor && pane.querySelector('[data-seq="'+anchor.dataset.seq+'"]')
+  pane.scrollTop=restored ? pane.scrollTop+restored.getBoundingClientRect().top-offset : top
+  updateFollow()
 }
 let controller
 async function stream(){
@@ -253,7 +352,7 @@ async function stream(){
         pending+=value
         const lines=pending.split('\n')
         pending=lines.pop()
-        if(!lines.length||review||document.hidden)continue
+        if(!lines.length||review||document.hidden||controller.signal.aborted)continue
         const frame=JSON.parse(lines.at(-1))
         $('feed').textContent=frame.mode==='masked'?'隐私遮挡':frame.mode==='cdp'?'CDP 实时流':'静态画面'
         $('preview').src='data:image/jpeg;base64,'+frame.data
@@ -261,51 +360,98 @@ async function stream(){
         highlight()
       }
     }catch{ready=false}
-    if(!review)$('feed').textContent='等待连接'
+    ready=false
+    if(!review && !stopped)$('feed').textContent='等待连接'
     await new Promise(r=>setTimeout(r,400))
   }
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)controller?.abort()})
 async function refresh(){
   try{
-    const state = await api('status')
+    const loadOlder=older
+    const state = await api('status',{timeline:true,limit:150,cursor,older:loadOlder})
+    if(stopped)return
+    if(loadOlder)older=false
+    cursor=state.cursor
+    if(!state.delta)timelineRows=state.history
+    else {
+      if(state.earlier.length)timelineRows=state.earlier.concat(timelineRows)
+      for(const event of state.history)timelineRows.push(event)
+    }
+    state.history=timelineRows
     render(state)
 
   }catch(e){
     ready=false
+    if(stopped)return
     if(e instanceof TypeError){stopped=true;$('mode').textContent='连接已断开';$('toggle').disabled=true}
     message(stopped?'会话已断开，请检查命令行状态。':e.message,true)
   }
   if(!stopped) setTimeout(refresh,850)
 }
-async function act(cmd,params){
-  try{await api(cmd,params);return true}catch(e){message(e.message,true);return false}
+const queue=[]
+async function drain(){
+  while(queue.length){
+    const item=queue[0]
+    try{
+      const data=await api(item.cmd,item.params)
+      if('focus' in data){
+        if(data.focus && !review)positionIme(data.focus)
+        scanTime=0
+      }
+      item.done(true)
+    }
+    catch(e){message(e.message,true);item.done(false)}
+    queue.shift()
+  }
+}
+function act(cmd,params={}){
+  const prev=queue.length>1 && queue.at(-1)
+  if(cmd==='wheel' && prev.cmd==='wheel' && ['x','y'].every(k=>params[k]===prev.params[k]) &&
+    ['dx','delta'].every(k=>Math.sign(params[k])===Math.sign(prev.params[k]) && Math.abs(params[k]+prev.params[k])<=600)){
+    prev.params.dx+=params.dx
+    prev.params.delta+=params.delta
+    return prev.promise
+  }
+  const {promise,resolve}=Promise.withResolvers()
+  queue.push({cmd,params,done:resolve,promise})
+  if(queue.length===1) drain()
+  return promise
 }
 $('toggle').onclick=async()=>{
-  $('toggle').disabled=true
+  busy=$('toggle').disabled=true
   const resume=paused
   if(await act(resume?'resume':'pause',{note:$('note').value})){
     paused=!resume
     $('note').value=$('text').value=''
-    message(resume?'已交还。旧引用已失效，请重新获取快照。':'可点击画面、滚动、使用方向键。输入文字前请先点击目标框。')
+    ime.disabled=resume
+    message(resume?'已交还。旧引用已失效，请重新获取快照。':'点击画面中的输入框可直接输入中文。按住 Alt 滚动可移动本地画面。')
   }
+  busy=false
 }
 $('capture').onclick=async()=>{if(await act('capture'))message('截图已保存到本地。')}
-$('live').onclick=()=>{review='';ready=false;scanTime=0}
+$('tabs').onchange=async()=>{
+  ready=false
+  if(!await act('select-tab',{windowId:Number($('tabs').value)})) $('tabs').dataset.key=''
+  scanTime=0
+}
+$('live').onclick=()=>{review='';ready=false;scanTime=0;latest=null;selected=''}
 $('send').onclick=async()=>{const value=$('text').value;$('text').value='';await act('insert',{value})}
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('send').click()}
 const image=$('preview')
-image.onclick=e=>{
-  if(!paused||review||!ready)return
-  image.focus()
+function point(e){
   const r=image.getBoundingClientRect()
-  act('pointer',{x:Math.floor((e.clientX-r.left)*image.naturalWidth/r.width),y:Math.floor((e.clientY-r.top)*image.naturalHeight/r.height)})
+  return {x:Math.floor((e.clientX-r.left)*image.naturalWidth/r.width),y:Math.floor((e.clientY-r.top)*image.naturalHeight/r.height)}
 }
-image.onwheel=e=>{if(paused&&!review&&ready){e.preventDefault();act('wheel',{delta:e.deltaY})}}
-image.onkeydown=e=>{
-  if(paused&&!review&&ready&&['Enter','Backspace','Tab','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
-    e.preventDefault();act('key',{key:e.key})
-  }
+image.onclick=image.oncontextmenu=e=>{
+  if(!paused||review||!ready)return
+  e.preventDefault()
+  positionIme(point(e))
+  ime.focus({preventScroll:true})
+  act('pointer',{...point(e),button:e.button===2?'right':'left'})
 }
+/* studio viewport */
+/* studio workspace */
 stream()
 refresh()
 </script>

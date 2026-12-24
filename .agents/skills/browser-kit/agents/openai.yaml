@@ -1,0 +1,3 @@
+interface:
+  display_name: "Browser Kit"
+  short_description: "用 Browser Kit 驱动浏览器、验证页面操作并分析控件漏识别"

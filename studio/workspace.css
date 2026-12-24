@@ -1,0 +1,53 @@
+header button{background:#213e59;color:#e7f0fa;border-color:#42617c;font-size:13px}
+#desk{display:flex;align-items:flex-start}
+main{flex:1;min-width:0;grid-template-columns:minmax(0,1fr) min(var(--panel,370px),42%)}
+#sessionsPanel{width:clamp(180px,17vw,245px);margin:20px 0 0 2.4vw;background:white;padding:12px;border:1px solid #d8e0ea;border-radius:12px}
+#reloadSessions{float:right;padding:2px 8px;font-size:12px}
+#sessionList{margin-top:14px;max-height:72vh;overflow:auto}
+#sessionList button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;border:0;margin:4px 0}
+#sessionList small{display:block;margin-top:4px;font-weight:400}
+#sessionList .chosen{opacity:1;box-shadow:inset 3px 0 #098575}
+#widthLabel{padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:12px;color:#5c7186}
+#panelWidth{min-width:0;padding:0;accent-color:#087567}
+#controlTools{padding:12px 16px;background:#edf7f5;overflow-wrap:anywhere}
+#controlTools div{display:flex;gap:6px;margin-top:8px}
+#controlTools button{padding:5px 9px;font-size:13px}
+body.dark{color-scheme:dark;background:#0d1723;color:#e6edf6}
+.dark section,.dark aside,.dark #sessionsPanel,.dark button,.dark input,.dark select{background:#19293b;color:#e6edf6}
+.dark :is(section,aside,button,input,select,footer,article,.tabs,.line,#tools,#sessionsPanel,#controls button){border-color:#36495e}
+.dark :is(.line,#controlTools,.tabs small,#tags span){background:#223549;color:#c2d2e3}
+.dark :is(small,time,#message,#feed,#status,#widthLabel,.tabs button){color:#b6c8dd}
+.dark :is(button.chosen,button:hover,code,.tabs button.chosen){background:#1c4747;color:#83e6cc}
+.dark :is(.fail small,#message.error){color:#ff9b9b}
+.dark #tags span.warn{background:#523c20;color:#fada91}
+@media(max-width:1050px){#desk{display:block}#sessionsPanel{width:auto;margin:12px 2.4vw 0}#sessionList{display:flex;gap:8px}#sessionList button{min-width:150px}}
+@media(max-width:870px){main{grid-template-columns:minmax(0,1fr)}#widthLabel{display:none}}
+#sessionList .session-row{display:flex;align-items:center;gap:3px}
+#sessionList .session-row button{min-width:0}
+#sessionList .session-end{width:auto;flex:none;padding:5px;background:transparent;color:#ad3642;font-size:12px}
+#sessionList .session-end:hover{background:#fee8e8;color:#9b2333}
+#moreTools{position:relative}
+#moreTools summary{cursor:pointer;list-style:none;padding:8px 10px;font-weight:550}
+#moreTools summary:after{content:' ▾'}
+#moreTools>div{position:absolute;top:100%;left:50%;transform:translateX(-50%);z-index:12;display:grid;min-width:170px;padding:7px;background:white;border:1px solid #d6dde7;border-radius:10px;box-shadow:0 10px 30px #15273c29}
+#moreTools button,#moreTools label{text-align:left;padding:8px 10px;font-weight:400;border:0;font-size:14px;cursor:pointer}
+#moreTools label{display:flex;align-items:center;gap:8px}
+#moreTools input{flex:none;margin:0;accent-color:#087567}
+#quickBar{padding:0 14px 12px}
+#quickBar div,#traceDialog div{display:flex;gap:8px;align-items:center}
+#quickBar small{display:block;margin-top:6px}
+#quickInput,#quickResult,#traceBody{font:13px/1.5 Consolas,monospace}
+#quickResult,#traceBody{background:#112438;color:#dce6f3;max-height:24vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;padding:12px;border-radius:8px}
+#traceDialog{width:min(800px,94vw);padding:16px;border:none;border-radius:12px;color:inherit}
+#traceDialog::backdrop{background:#10223880}
+#traceDialog b{flex:1}
+#traceBody{max-height:68vh}
+#follow{width:100%;padding:5px;color:#087567;background:#edf7f5;border:0;border-radius:0;font-size:12px}
+#events{overflow-anchor:none}
+#events .warning{color:#985909}
+#events .storage-error{color:#b32638}
+.dark #moreTools>div,.dark #traceDialog,.dark #follow{background:#19293b;color:#e6edf6;border-color:#36495e}
+.dark #events .warning{color:#fada91}
+.dark #events .storage-error,.dark #sessionList .session-end{color:#ffa2ab}
+@media(max-width:1050px){#sessionList .session-row{flex:0 0 184px}}
+@media(max-width:540px){#moreTools>div{right:0;left:auto;transform:none}}

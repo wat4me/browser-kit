@@ -33,7 +33,13 @@ export function timeline(r) {
     return [...s.trace.steps,...s.trace.events].sort((a,b)=>Date.parse(a.ts)-Date.parse(b.ts)).map(t=>{
       const a = t.after, cmd = t.action || t.cmd || t.type;
       const dialogName = `浏览器弹窗 [${t.dialogType}]${t.message ? ' ' + t.message : ''}`;
-      const target = cmd==='wait' && t.params?.ms!=null ? t.params.ms+' ms' : t.target?.text || t.target?.locator || t.rawTarget || t.params?.key || t.params?.url || t.params?.text || '';
+      let target = cmd==='wait' && t.params?.ms!=null ? t.params.ms+' ms' : t.target?.text || t.target?.locator || t.rawTarget || t.params?.key || t.params?.url || t.params?.text || '';
+      if (cmd==='drag' && t.to) target=(target || t.from?.locator || '起点')+' → '+(t.to.locator || '终点');
+      if (cmd==='insert' && t.params?.count>1) target='× '+t.params.count;
+      if (cmd==='scroll' && t.params?.moved!=null) {
+        const p=t.params;
+        target=[p.frameName,p.axis,p.moved?p.before+' → '+p.after+' px':'未移动'].filter(Boolean).join(' · ');
+      }
       const verb = t.type==='dialog' ? '弹窗' : t.type==='error' ? '异常' : (verbs[cmd] || cmd || '操作');
       const detail = t.type==='dialog' ? (t.message || '') : target;
       const [from,to] = t.windowId != null ? [t.windowId,t.afterWindowId ?? t.windowId] : infer(t);

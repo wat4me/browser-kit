@@ -1,4 +1,4 @@
-import { esc, offline, icon, link, badge, studioUrl, deleteButton, day, stepIcon } from './center-common.mjs';
+import { projectId, esc, offline, icon, link, badge, studioUrl, deleteButton, day, stepIcon } from './center-common.mjs';
 
 function reviewHeader(run) {
   const active = run.sessions.filter(s=>s.active);
@@ -17,7 +17,7 @@ function reviewHeader(run) {
         ${run.summary?`<p>${esc(run.summary)}</p>`:''}
         ${offline?'':`<hr>
           ${run.finished || run.status==='running'?'':'<button id="finish">标记结束</button>'}
-          <a class="btn" href="./api/runs/export?id=${run.id}">导出离线报告</a>
+          <a class="btn" href="./api/runs/export?id=${run.id}${projectId?'&project='+encodeURIComponent(projectId):''}">导出离线报告</a>
           ${deleteButton(run)}`}
       </div>
     </details></div>`;

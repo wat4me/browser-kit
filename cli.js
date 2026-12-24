@@ -3,45 +3,51 @@ import { createInterface } from 'node:readline'
 import { appendFile, mkdir, readdir, readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import { launch, loadPlugins } from './index.js'
 import { parseCommand } from './lib/parse.js'
-import { commands } from './lib/actions.js'
-import { named, closeAll } from './lib/client.js'
+import { commands, help, usage } from './lib/commands.js'
+import { diagnose } from './lib/record.js'
+import { named, closeAll, sessions } from './lib/client.js'
+import { ControlLearning } from './lib/learning.js'
 
 import { historyCommand } from './lib/history-cli.js'
-import { realpathSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-const usage = `browser-kit [--headed] [--run=NAME] [--key=data-order-id] [URL]
-Interactive: open URL | snap [--diff] [--compact] | click REF | fill REF TEXT | pause | resume [NOTE] | close
-Pipes: one JSON command per line, e.g. {"cmd":"snap","diff":true}
-A session lasts until close or EOF. Use --headed for manual handoff.
-Offline timeline: browser-kit --run=NAME --report
-Persistent: browser-kit -s=NAME open URL [--plugin=FILE] [--run=NAME] [--shots]
-Then: browser-kit -s=NAME snap|click|fill|show|status|pause|resume|capture|close
-Targets: eN | text | label:NAME | css:SELECTOR   Scope: --frame=NAME
-Actions: dblclick rightclick hover drag upload press type scroll reload
-Read: inspect text eval wait wait-for wait-loading screenshot trace
-Tabs: tab-list tab-new tab-select tab-close   Sessions: close-all
-History: show [--port=PORT] | run list|detail|shots|evidence|finish|export|storage|merge|favorite
-Mining: mine [--dir=PATH] [--min-sessions=2] [--md] [--out=FILE]`
 const emit = data => console.log(JSON.stringify(data))
 const interactive = !!process.stdin.isTTY
 function parse(line) {
   if (!interactive || line.startsWith('{')) return JSON.parse(line)
-  return parseCommand(line.split(' '))
+  return parseCommand(line.trim().split(/\s+/),{named:false})
+}
+
+export function shouldEmit(result,quiet) {
+  return !quiet || !result.ok || !!(result.warning || result.warnings?.length || result.refreshRequired ||
+    result.keptOpen || result.handoff || result.previousHandoff)
 }
 
 async function main(args, defaults) {
+  if (args.length===1 && ['--version','-v'].includes(args[0])) {
+    const {version}=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8'))
+    return console.log(version)
+  }
+  if (['--help','help'].includes(args[0])) return console.log(help(args.slice(1)))
+  if (args.length===2 && args[1]==='--help') return console.log(help([args[0]]))
+  if (args[0]==='sessions') {
+    if (args.length!==1) throw Error('INVALID_ARGUMENTS')
+    return emit({sessions:await sessions()})
+  }
   if (['run','show','mine'].includes(args[0]) && !args.some(a=>a.startsWith('-s='))) {
     const output=await historyCommand(args)
     return typeof output==='string'?console.log(output):emit(output)
   }
-  if (args[0] === '--help') return console.log(usage)
   if (args[0] === 'close-all') {
     if (args.slice(1).some(a=>!['--force','-f'].includes(a))) throw Error('INVALID_ARGUMENTS')
     return emit(await closeAll(args.length>1))
   }
   const options = args.slice(0,args.includes('--') ? args.indexOf('--') : args.length)
+  if(options.includes('--help')){
+    const subject=options.filter(word=>!word.startsWith('-s=') && word!=='--help')
+    return console.log(help(subject))
+  }
   const run = options.find(a => a.startsWith('--run='))?.slice(6)
   if (run !== undefined && !/^[a-zA-Z0-9_-]{1,64}$/.test(run)) throw Error('INVALID_RUN')
   const recordKeys = options.filter(a => a.startsWith('--key=')).map(a => a.slice(6))
@@ -51,6 +57,7 @@ async function main(args, defaults) {
   pluginPaths.unshift(...defaults)
   const sessionFlag = options.find(a => a.startsWith('-s='))
   if (sessionFlag) {
+    if(options.filter(a=>a.startsWith('-s=')).length!==1)throw Error('INVALID_ARGUMENTS')
     const command = parseCommand(args.filter((_,i) => i !== options.indexOf(sessionFlag)))
     const mode=options.findLast(a=>['--shots','--auto-shot','--no-auto-shot'].includes(a))
     const keep=options.findLast(a=>['--keep-open','--no-keep-open'].includes(a))
@@ -59,14 +66,16 @@ async function main(args, defaults) {
     const traceFile=options.find(a=>a.startsWith('--trace-file='))?.slice(13)
     const shotDir=options.find(a=>a.startsWith('--shot-dir='))?.slice(11)
     const result = await named(sessionFlag.slice(3),command,{run,task,recordKeys,pluginPaths,explicitPlugin,
+      noLearning:options.includes('--no-learning'),
+      onPause:options.includes('--no-wait')?undefined:()=>console.error('[PAUSED_BY_HUMAN] Waiting for Studio to return control.'),
       headed:options.includes('--headed'),shots:command.shots,keepOpen:command.keepOpen,traceFile,shotDir})
-    emit(result)
+    if (shouldEmit(result,options.includes('--quiet'))) emit(result)
     if (!result.ok) process.exitCode = 1
     return
   }
   if (task) throw Error('NAMED_SESSION_REQUIRED')
   const urls = args.filter(a => !a.startsWith('--'))
-  if (urls.length > 1 || args.some(a => a.startsWith('--') && !/^--(headed$|report$|key=|plugin=|run=)/.test(a))) throw Error('INVALID_ARGUMENTS')
+  if (urls.length > 1 || args.some(a => a.startsWith('--') && !/^--(headed$|report$|no-learning$|key=|plugin=|run=)/.test(a))) throw Error('INVALID_ARGUMENTS')
   const session = randomUUID()
   const dir = run && join('.browser-kit', run)
   if (args.includes('--report')) {
@@ -81,7 +90,9 @@ async function main(args, defaults) {
     return emit({ run, sessions: new Set(events.map(e => e.session)).size, events })
   }
   if (dir) await mkdir(dir, { recursive: true })
-  const browser = await launch({ headed: args.includes('--headed'), recordKeys, plugins: await loadPlugins(pluginPaths) })
+  const { launch, loadPlugins } = await import('./index.js')
+  const browser = await launch({ headed: args.includes('--headed'), recordKeys, plugins: await loadPlugins(pluginPaths),
+    learning:!args.includes('--no-learning') && new ControlLearning({session,source:'cli'}) })
   const input = createInterface({ input: process.stdin, crlfDelay: Infinity })
   const lines = input[Symbol.asyncIterator]()
   let seq = 0
@@ -93,8 +104,8 @@ async function main(args, defaults) {
       result = { ok: true, ...data }
     } catch (error) {
       const known = /^[A-Z_]+$/.test(error.message)
-      result = { ok: false, error: known ? error.message : 'COMMAND_FAILED',
-        executed: known ? false : null }
+      result = { ok: false, ...diagnose(error),
+        executed: known && !['FILL_MISMATCH','FOCUS_LOST'].includes(error.message) ? false : null }
       if (!interactive) process.exitCode = 1
     }
     emit(result)
@@ -110,7 +121,13 @@ async function main(args, defaults) {
     for await (const line of lines) {
       if (!line.trim()) continue
       let command
-      try { command = parse(line) } catch { command = {} }
+      try { command = parse(line) } catch (error) {
+        if(interactive){
+          emit({ok:false,error:/^[A-Z_]+$/.test(error.message)?error.message:'INVALID_ARGUMENTS',executed:false})
+          continue
+        }
+        command = {}
+      }
       await dispatch(command)
       if (command?.cmd === 'close') break
     }
