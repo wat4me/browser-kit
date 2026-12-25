@@ -141,11 +141,11 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         tabBaseline=undefined
         if (cmd === 'tab-new') await activate(await context.newPage())
         await controls.clear()
-        if (url) await page.goto(url, { waitUntil:'domcontentloaded', timeout:20000 })
+        if (url) await page.goto(url, { waitUntil:'domcontentloaded', timeout:20000 }).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
         return afterAction(cmd,null,snapshot,controls)
       case 'reload':
         await controls.clear()
-        await page.reload({waitUntil:'domcontentloaded',timeout:20000})
+        await page.reload({waitUntil:'domcontentloaded',timeout:20000}).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
         return afterAction(cmd,null,snapshot,controls)
       case 'trace':
         return exportTrace(history,c)

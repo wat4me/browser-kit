@@ -18,7 +18,10 @@
   "exports": "./index.js",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "benchmark": "node test/benchmark.js"
+    "benchmark": "node test/benchmark.js",
+    "bench": "node benchmark/run.mjs",
+    "bench:agent": "node benchmark/agent.mjs",
+    "bench:test": "node --test --test-concurrency=1 benchmark/*.test.mjs"
   },
   "files": [
     ".agents/skills/browser-kit",

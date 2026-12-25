@@ -253,6 +253,8 @@ The timeline follows new entries until you scroll away. Return to the latest ste
 
 ### Performance benchmarks
 
+See the [cross-tool benchmark](../benchmark/README.md) for snapshot size, latency, order safety and Agent tasks.
+
 `npm run benchmark` measures snapshots, diffs, clicks, and JPEG capture on synthetic pages in local Chrome. It compares initial and empty incremental payloads for a 10,000-entry timeline. Each measurement uses a warm-up and ten samples. Local load affects timings.
 
 Studio loads 150 recent entries and then uses a cursor. Step deletion or grouping refreshes the loaded range. Automatic capture can reuse a masked before image from the same page for up to 450 ms. A refresh or document change invalidates it. After images are captured afresh and queued writes finish before archiving.

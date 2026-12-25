@@ -1,0 +1,974 @@
+{
+  "date": "2026-12-25",
+  "provider": "deepseek-official",
+  "model": "deepseek-flash",
+  "trialsPerTask": 1,
+  "tasks": [
+    "B08",
+    "B09",
+    "B12",
+    "B17",
+    "B20"
+  ],
+  "tools": [
+    "browser-kit",
+    "playwright-mcp",
+    "playwright-cli",
+    "agent-browser"
+  ],
+  "summary": [
+    {
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": 5,
+      "total": 5,
+      "wrong": 0,
+      "duplicates": 0,
+      "steps": 23,
+      "toolOutputTokens": 2075,
+      "modelTokens": 210187,
+      "outputTokens": 2775,
+      "avgDurationMs": 21825,
+      "totalDurationMs": 109127
+    },
+    {
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": 5,
+      "total": 5,
+      "wrong": 0,
+      "duplicates": 0,
+      "steps": 24,
+      "toolOutputTokens": 4281,
+      "modelTokens": 224451,
+      "outputTokens": 2494,
+      "avgDurationMs": 18722,
+      "totalDurationMs": 93609
+    },
+    {
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": 5,
+      "total": 5,
+      "wrong": 0,
+      "duplicates": 0,
+      "steps": 23,
+      "toolOutputTokens": 3996,
+      "modelTokens": 214810,
+      "outputTokens": 3059,
+      "avgDurationMs": 27182,
+      "totalDurationMs": 135912
+    },
+    {
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": 3,
+      "total": 5,
+      "wrong": 0,
+      "duplicates": 2,
+      "steps": 29,
+      "toolOutputTokens": 1228,
+      "modelTokens": 262857,
+      "outputTokens": 10126,
+      "avgDurationMs": 29621,
+      "totalDurationMs": 148107
+    }
+  ],
+  "runs": [
+    {
+      "id": "B08",
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 16246,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 270,
+          "tokens": 78
+        },
+        {
+          "command": "click",
+          "bytes": 259,
+          "tokens": 72
+        },
+        {
+          "command": "snap",
+          "bytes": 268,
+          "tokens": 78
+        }
+      ],
+      "toolOutputTokens": 228,
+      "usage": {
+        "inputTokens": 1464,
+        "outputTokens": 411,
+        "cacheReadTokens": 27648,
+        "cacheWriteTokens": 0,
+        "totalTokens": 29523
+      },
+      "modelTokens": 29523
+    },
+    {
+      "id": "B08",
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 13682,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 509,
+          "tokens": 242
+        },
+        {
+          "command": "click",
+          "bytes": 371,
+          "tokens": 137
+        },
+        {
+          "command": "snap",
+          "bytes": 525,
+          "tokens": 248
+        }
+      ],
+      "toolOutputTokens": 627,
+      "usage": {
+        "inputTokens": 1510,
+        "outputTokens": 251,
+        "cacheReadTokens": 28032,
+        "cacheWriteTokens": 0,
+        "totalTokens": 29793
+      },
+      "modelTokens": 29793
+    },
+    {
+      "id": "B08",
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 15874,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 509,
+          "tokens": 230
+        },
+        {
+          "command": "click",
+          "bytes": 371,
+          "tokens": 132
+        },
+        {
+          "command": "snap",
+          "bytes": 525,
+          "tokens": 236
+        }
+      ],
+      "toolOutputTokens": 598,
+      "usage": {
+        "inputTokens": 1431,
+        "outputTokens": 243,
+        "cacheReadTokens": 28032,
+        "cacheWriteTokens": 0,
+        "totalTokens": 29706
+      },
+      "modelTokens": 29706
+    },
+    {
+      "id": "B08",
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 13564,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 186,
+          "tokens": 73
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 184,
+          "tokens": 73
+        }
+      ],
+      "toolOutputTokens": 148,
+      "usage": {
+        "inputTokens": 1176,
+        "outputTokens": 242,
+        "cacheReadTokens": 27392,
+        "cacheWriteTokens": 0,
+        "totalTokens": 28810
+      },
+      "modelTokens": 28810
+    },
+    {
+      "id": "B09",
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 18681,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 274,
+          "tokens": 78
+        },
+        {
+          "command": "click",
+          "bytes": 655,
+          "tokens": 187
+        },
+        {
+          "command": "click",
+          "bytes": 321,
+          "tokens": 89
+        },
+        {
+          "command": "snap",
+          "bytes": 475,
+          "tokens": 135
+        }
+      ],
+      "toolOutputTokens": 489,
+      "usage": {
+        "inputTokens": 1737,
+        "outputTokens": 280,
+        "cacheReadTokens": 34944,
+        "cacheWriteTokens": 0,
+        "totalTokens": 36961
+      },
+      "modelTokens": 36961
+    },
+    {
+      "id": "B09",
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 16883,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 306,
+          "tokens": 125
+        },
+        {
+          "command": "click",
+          "bytes": 498,
+          "tokens": 187
+        },
+        {
+          "command": "click",
+          "bytes": 446,
+          "tokens": 171
+        },
+        {
+          "command": "snap",
+          "bytes": 405,
+          "tokens": 161
+        }
+      ],
+      "toolOutputTokens": 644,
+      "usage": {
+        "inputTokens": 1527,
+        "outputTokens": 550,
+        "cacheReadTokens": 36224,
+        "cacheWriteTokens": 0,
+        "totalTokens": 38301
+      },
+      "modelTokens": 38301
+    },
+    {
+      "id": "B09",
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 20043,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 306,
+          "tokens": 121
+        },
+        {
+          "command": "click",
+          "bytes": 498,
+          "tokens": 182
+        },
+        {
+          "command": "click",
+          "bytes": 446,
+          "tokens": 166
+        },
+        {
+          "command": "snap",
+          "bytes": 405,
+          "tokens": 157
+        }
+      ],
+      "toolOutputTokens": 626,
+      "usage": {
+        "inputTokens": 1492,
+        "outputTokens": 609,
+        "cacheReadTokens": 35456,
+        "cacheWriteTokens": 0,
+        "totalTokens": 37557
+      },
+      "modelTokens": 37557
+    },
+    {
+      "id": "B09",
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": false,
+      "wrong": 0,
+      "duplicates": 2,
+      "durationMs": 62804,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 133,
+          "tokens": 49
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 83,
+          "tokens": 30
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 83,
+          "tokens": 30
+        },
+        {
+          "command": "snap",
+          "bytes": 83,
+          "tokens": 30
+        },
+        {
+          "command": "dblclick",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 83,
+          "tokens": 30
+        }
+      ],
+      "toolOutputTokens": 175,
+      "usage": {
+        "inputTokens": 2279,
+        "outputTokens": 7220,
+        "cacheReadTokens": 66048,
+        "cacheWriteTokens": 0,
+        "totalTokens": 75547
+      },
+      "modelTokens": 75547
+    },
+    {
+      "id": "B12",
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 23717,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 181,
+          "tokens": 52
+        },
+        {
+          "command": "click",
+          "bytes": 188,
+          "tokens": 53
+        },
+        {
+          "command": "tabs",
+          "bytes": 285,
+          "tokens": 119
+        },
+        {
+          "command": "select",
+          "bytes": 185,
+          "tokens": 53
+        },
+        {
+          "command": "snap",
+          "bytes": 185,
+          "tokens": 53
+        },
+        {
+          "command": "click",
+          "bytes": 259,
+          "tokens": 72
+        },
+        {
+          "command": "snap",
+          "bytes": 183,
+          "tokens": 53
+        }
+      ],
+      "toolOutputTokens": 455,
+      "usage": {
+        "inputTokens": 2134,
+        "outputTokens": 592,
+        "cacheReadTokens": 58112,
+        "cacheWriteTokens": 0,
+        "totalTokens": 60838
+      },
+      "modelTokens": 60838
+    },
+    {
+      "id": "B12",
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 24997,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 276,
+          "tokens": 115
+        },
+        {
+          "command": "click",
+          "bytes": 634,
+          "tokens": 271
+        },
+        {
+          "command": "select",
+          "bytes": 185,
+          "tokens": 99
+        },
+        {
+          "command": "snap",
+          "bytes": 476,
+          "tokens": 217
+        },
+        {
+          "command": "click",
+          "bytes": 479,
+          "tokens": 216
+        },
+        {
+          "command": "snap",
+          "bytes": 474,
+          "tokens": 217
+        },
+        {
+          "command": "snap",
+          "bytes": 474,
+          "tokens": 217
+        }
+      ],
+      "toolOutputTokens": 1352,
+      "usage": {
+        "inputTokens": 2706,
+        "outputTokens": 717,
+        "cacheReadTokens": 60800,
+        "cacheWriteTokens": 0,
+        "totalTokens": 64223
+      },
+      "modelTokens": 64223
+    },
+    {
+      "id": "B12",
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 31015,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 276,
+          "tokens": 112
+        },
+        {
+          "command": "click",
+          "bytes": 634,
+          "tokens": 261
+        },
+        {
+          "command": "select",
+          "bytes": 185,
+          "tokens": 93
+        },
+        {
+          "command": "snap",
+          "bytes": 476,
+          "tokens": 208
+        },
+        {
+          "command": "click",
+          "bytes": 479,
+          "tokens": 206
+        },
+        {
+          "command": "snap",
+          "bytes": 474,
+          "tokens": 208
+        }
+      ],
+      "toolOutputTokens": 1088,
+      "usage": {
+        "inputTokens": 2348,
+        "outputTokens": 466,
+        "cacheReadTokens": 51712,
+        "cacheWriteTokens": 0,
+        "totalTokens": 54526
+      },
+      "modelTokens": 54526
+    },
+    {
+      "id": "B12",
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": false,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 34729,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 105,
+          "tokens": 39
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 105,
+          "tokens": 39
+        },
+        {
+          "command": "tabs",
+          "bytes": 212,
+          "tokens": 132
+        },
+        {
+          "command": "select",
+          "bytes": 53,
+          "tokens": 10
+        },
+        {
+          "command": "snap",
+          "bytes": 105,
+          "tokens": 39
+        },
+        {
+          "command": "select",
+          "bytes": 53,
+          "tokens": 10
+        },
+        {
+          "command": "select",
+          "bytes": 53,
+          "tokens": 10
+        }
+      ],
+      "toolOutputTokens": 281,
+      "usage": {
+        "inputTokens": 2232,
+        "outputTokens": 1824,
+        "cacheReadTokens": 66048,
+        "cacheWriteTokens": 0,
+        "totalTokens": 70104
+      },
+      "modelTokens": 70104
+    },
+    {
+      "id": "B17",
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 19823,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 282,
+          "tokens": 79
+        },
+        {
+          "command": "click",
+          "bytes": 377,
+          "tokens": 107
+        },
+        {
+          "command": "click",
+          "bytes": 259,
+          "tokens": 72
+        },
+        {
+          "command": "snap",
+          "bytes": 380,
+          "tokens": 106
+        }
+      ],
+      "toolOutputTokens": 364,
+      "usage": {
+        "inputTokens": 1499,
+        "outputTokens": 416,
+        "cacheReadTokens": 35200,
+        "cacheWriteTokens": 0,
+        "totalTokens": 37115
+      },
+      "modelTokens": 37115
+    },
+    {
+      "id": "B17",
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 19079,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 345,
+          "tokens": 138
+        },
+        {
+          "command": "click",
+          "bytes": 287,
+          "tokens": 114
+        },
+        {
+          "command": "snap",
+          "bytes": 382,
+          "tokens": 150
+        },
+        {
+          "command": "click",
+          "bytes": 287,
+          "tokens": 114
+        },
+        {
+          "command": "snap",
+          "bytes": 380,
+          "tokens": 150
+        }
+      ],
+      "toolOutputTokens": 666,
+      "usage": {
+        "inputTokens": 1782,
+        "outputTokens": 409,
+        "cacheReadTokens": 43136,
+        "cacheWriteTokens": 0,
+        "totalTokens": 45327
+      },
+      "modelTokens": 45327
+    },
+    {
+      "id": "B17",
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 28625,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 345,
+          "tokens": 138
+        },
+        {
+          "command": "click",
+          "bytes": 287,
+          "tokens": 113
+        },
+        {
+          "command": "snap",
+          "bytes": 382,
+          "tokens": 150
+        },
+        {
+          "command": "click",
+          "bytes": 287,
+          "tokens": 113
+        },
+        {
+          "command": "snap",
+          "bytes": 380,
+          "tokens": 150
+        }
+      ],
+      "toolOutputTokens": 664,
+      "usage": {
+        "inputTokens": 1722,
+        "outputTokens": 511,
+        "cacheReadTokens": 43648,
+        "cacheWriteTokens": 0,
+        "totalTokens": 45881
+      },
+      "modelTokens": 45881
+    },
+    {
+      "id": "B17",
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 19311,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 177,
+          "tokens": 62
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 212,
+          "tokens": 73
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 210,
+          "tokens": 73
+        }
+      ],
+      "toolOutputTokens": 212,
+      "usage": {
+        "inputTokens": 1712,
+        "outputTokens": 376,
+        "cacheReadTokens": 41728,
+        "cacheWriteTokens": 0,
+        "totalTokens": 43816
+      },
+      "modelTokens": 43816
+    },
+    {
+      "id": "B20",
+      "tool": "browser-kit",
+      "version": "0.1.0",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 30660,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 441,
+          "tokens": 130
+        },
+        {
+          "command": "click",
+          "bytes": 223,
+          "tokens": 65
+        },
+        {
+          "command": "snap",
+          "bytes": 441,
+          "tokens": 130
+        },
+        {
+          "command": "click",
+          "bytes": 294,
+          "tokens": 84
+        },
+        {
+          "command": "snap",
+          "bytes": 439,
+          "tokens": 130
+        }
+      ],
+      "toolOutputTokens": 539,
+      "usage": {
+        "inputTokens": 1794,
+        "outputTokens": 1076,
+        "cacheReadTokens": 42880,
+        "cacheWriteTokens": 0,
+        "totalTokens": 45750
+      },
+      "modelTokens": 45750
+    },
+    {
+      "id": "B20",
+      "tool": "playwright-mcp",
+      "version": "0.0.88",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 18968,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 573,
+          "tokens": 207
+        },
+        {
+          "command": "click",
+          "bytes": 290,
+          "tokens": 109
+        },
+        {
+          "command": "snap",
+          "bytes": 573,
+          "tokens": 207
+        },
+        {
+          "command": "click",
+          "bytes": 739,
+          "tokens": 262
+        },
+        {
+          "command": "snap",
+          "bytes": 572,
+          "tokens": 207
+        }
+      ],
+      "toolOutputTokens": 992,
+      "usage": {
+        "inputTokens": 2080,
+        "outputTokens": 567,
+        "cacheReadTokens": 44160,
+        "cacheWriteTokens": 0,
+        "totalTokens": 46807
+      },
+      "modelTokens": 46807
+    },
+    {
+      "id": "B20",
+      "tool": "playwright-cli",
+      "version": "0.1.27",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 40355,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 573,
+          "tokens": 213
+        },
+        {
+          "command": "click",
+          "bytes": 290,
+          "tokens": 114
+        },
+        {
+          "command": "snap",
+          "bytes": 573,
+          "tokens": 213
+        },
+        {
+          "command": "click",
+          "bytes": 739,
+          "tokens": 267
+        },
+        {
+          "command": "snap",
+          "bytes": 572,
+          "tokens": 213
+        }
+      ],
+      "toolOutputTokens": 1020,
+      "usage": {
+        "inputTokens": 2006,
+        "outputTokens": 1230,
+        "cacheReadTokens": 43904,
+        "cacheWriteTokens": 0,
+        "totalTokens": 47140
+      },
+      "modelTokens": 47140
+    },
+    {
+      "id": "B20",
+      "tool": "agent-browser",
+      "version": "0.45.1",
+      "pass": true,
+      "wrong": 0,
+      "duplicates": 0,
+      "durationMs": 17699,
+      "calls": [
+        {
+          "command": "snap",
+          "bytes": 424,
+          "tokens": 136
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 424,
+          "tokens": 136
+        },
+        {
+          "command": "click",
+          "bytes": 8,
+          "tokens": 2
+        },
+        {
+          "command": "snap",
+          "bytes": 422,
+          "tokens": 136
+        }
+      ],
+      "toolOutputTokens": 412,
+      "usage": {
+        "inputTokens": 1620,
+        "outputTokens": 464,
+        "cacheReadTokens": 42496,
+        "cacheWriteTokens": 0,
+        "totalTokens": 44580
+      },
+      "modelTokens": 44580
+    }
+  ]
+}

@@ -9,7 +9,6 @@ import { diagnose } from './lib/record.js'
 import { named, closeAll, sessions, killSessions } from './lib/client.js'
 import { ControlLearning } from './lib/learning.js'
 
-import { historyCommand } from './lib/history-cli.js'
 import { readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 const emit = data => console.log(JSON.stringify(data))
@@ -36,6 +35,7 @@ async function main(args, defaults) {
     return emit({sessions:await sessions()})
   }
   if (['run','show','mine'].includes(args[0]) && !args.some(a=>a.startsWith('-s='))) {
+    const { historyCommand } = await import('./lib/history-cli.js')
     const output=await historyCommand(args)
     return typeof output==='string'?console.log(output):emit(output)
   }

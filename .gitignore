@@ -14,5 +14,6 @@ node_modules/
 screenshot-*.png
 coverage/
 test-results/
+benchmark/results/
 playwright-report/
 .DS_Store

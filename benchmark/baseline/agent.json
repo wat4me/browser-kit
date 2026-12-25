@@ -1,0 +1,80 @@
+{
+  "id": "B16",
+  "tool": "browser-kit",
+  "version": "0.1.0",
+  "provider": "deepseek-official",
+  "model": "deepseek-flash",
+  "exit": 0,
+  "timedOut": false,
+  "durationMs": 19995,
+  "eventTypes": [
+    "session",
+    "status",
+    "thinking",
+    "tool_call",
+    "tool_result",
+    "text",
+    "final"
+  ],
+  "usageEvents": [
+    {
+      "inputTokens": 789,
+      "outputTokens": 60,
+      "cacheReadTokens": 6144,
+      "cacheWriteTokens": 0,
+      "totalTokens": 6993
+    },
+    {
+      "inputTokens": 190,
+      "outputTokens": 77,
+      "cacheReadTokens": 6912,
+      "cacheWriteTokens": 0,
+      "totalTokens": 7179
+    },
+    {
+      "inputTokens": 240,
+      "outputTokens": 62,
+      "cacheReadTokens": 7040,
+      "cacheWriteTokens": 0,
+      "totalTokens": 7342
+    },
+    {
+      "inputTokens": 155,
+      "outputTokens": 17,
+      "cacheReadTokens": 7296,
+      "cacheWriteTokens": 0,
+      "totalTokens": 7468
+    }
+  ],
+  "pass": true,
+  "wrong": 0,
+  "duplicates": 0,
+  "success": true,
+  "calls": [
+    {
+      "command": "snap",
+      "bytes": 302,
+      "tokens": 92
+    },
+    {
+      "command": "click",
+      "bytes": 261,
+      "tokens": 75
+    },
+    {
+      "command": "snap",
+      "bytes": 302,
+      "tokens": 92
+    }
+  ],
+  "toolOutputTokens": 259,
+  "modelTokens": 28982,
+  "cost": null,
+  "usage": {
+    "inputTokens": 1374,
+    "outputTokens": 216,
+    "cacheReadTokens": 27392,
+    "cacheWriteTokens": 0,
+    "totalTokens": 28982
+  }
+}

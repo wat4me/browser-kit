@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { commands, help, writes } from '../lib/commands.js'
 import { parseCommand } from '../lib/parse.js'
 import { shouldEmit } from '../cli.js'
+import { diagnose } from '../lib/record.js'
 
 const cli=fileURLToPath(new URL('../cli.js',import.meta.url))
 const run=(...args)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',timeout:10000})
@@ -73,4 +74,12 @@ test('quiet suppresses clean success only',()=>{
   for(const item of [{ok:false},{warning:'FAILED'},{warnings:['MASK']},{keptOpen:true},
     {refreshRequired:true},{handoff:{}},{previousHandoff:{}}])
     assert.equal(shouldEmit({ok:true,...item},true),true)
+})
+
+test('navigation timeout diagnosis points to network/page load instead of overlays',()=>{
+  const info=diagnose(Error('NAVIGATION_TIMEOUT'))
+  assert.equal(info.error,'NAVIGATION_TIMEOUT')
+  assert.equal(info.category,'timeout')
+  assert.match(info.hint,/network|proxy|page load/i)
+  assert.doesNotMatch(info.hint,/overlay|visibility/i)
 })
