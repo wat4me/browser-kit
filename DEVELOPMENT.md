@@ -2,7 +2,7 @@
 
 ## 回归要求
 
-命名会话按工作目录隔离，不同项目可复用同一名称。`sessions` 与执行中心跨项目展示会话，Studio 按实例 ID 切换或关闭目标。旧实例 ID 不能命中同名的新会话。`close-all` 只作用于当前项目。跨项目清理见 [README](README.md#跨项目关闭与清理会话)。
+命名会话按工作目录隔离，不同项目可复用同一名称。`sessions` 与执行中心跨项目展示会话，Studio 按实例 ID 切换或关闭目标。旧实例 ID 不能命中同名的新会话。`close-all` 只作用于当前项目。跨项目清理见 [中文指南](docs/guide.zh-CN.md#跨项目关闭与清理会话)。
 
 改动前阅读 [AGENTS.md](AGENTS.md) 和 [安全与隐私说明](SECURITY.md)。使用 Node.js 22+ 和 Chrome，在仓库根目录运行以下命令。
 
@@ -36,6 +36,38 @@ npm test
 ### P2 · 大页面快照
 
 豆瓣电影分页和详情核验用 5 条已记录命令完成，但 Agent 直接读取单行快照文件时遇到输出截断。评估按角色、关键词或区域筛选控件。验收时用长列表核对匹配数量、裁剪提示和原有引用的稳定性。只读筛选不能意外改变后续差异基线。
+
+## P0 回归记录
+
+- `test/input.test.js` 覆盖 CDP 正常双击、悬停换行和首击换行。后者要分别验证引用、CSS 和文本定位，且第二条记录收到零次点击。
+- `test/tabs.test.js` 覆盖即时弹窗、Enter 延迟开页、后台新页和同页导航。只有即时弹窗沿用原有跟随逻辑。`tab-list --timeout=4000` 用页面对象区分新旧标签，不按标题或 URL 去重。
+- `test/host.test.js` 用不同进程启动、复查、接管和关闭。`test/kill.test.js` 用已退出的进程模拟失效记录，验证 `snap` 和 `open` 都不会悄悄替换旧实例。
+
+### Windows 宿主对照
+
+在全新的临时目录内运行以下命令，每组使用不同目录。脚本固定使用目录内的 `.probe-home`，不读取日常会话。启动阶段记录宿主、启动器、守护进程及 Chrome 的 PID，检查阶段核对原实例 ID、仅存于页面内存的标记及 Studio 接管和交还。不在终端打印令牌或链接。
+
+```powershell
+# 在仓库根目录解析脚本路径，随后进入本组的临时目录
+$probe = (Resolve-Path .\test\host-probe.mjs).Path
+$dir = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+Set-Location -LiteralPath $dir.FullName
+node $probe start
+# 等待被测宿主退出，在另一个终端回到同一临时目录
+node $probe check
+node $probe stop
+```
+
+普通终端组在终端执行 start。任务内启动组在 dsh headless 任务内执行 start，任务结束后从外部终端执行 check。外部预启动组在外部终端执行 start，在 dsh 任务内执行 check，任务结束后从外部终端再次执行 check。检查结束后只停止本组实例。对照 probe.json 中记录的 PID 与进程退出时间，无法观察退出顺序时保留未知。
+
+本轮 Windows 对照中，PowerShell 后台作业和启动器退出后，守护进程与 Chrome 仍存活，外部检查成功。两组真实 dsh headless 探针结果如下。
+
+| 启动方式 | 任务内 | 宿主退出后 |
+| --- | --- | --- |
+| dsh 内启动 | 已进入启动器并登记项目，未写出实例 ID | 无可验证的会话记录，守护进程和 Chrome 的退出顺序未知 |
+| 外部预启动 | 检查返回 `EPERM`，未确定触发的系统调用 | 守护进程与 Chrome 存活，原实例 ID、页面标记和 Studio 接管均验证通过 |
+
+上述 dsh 结果采集于 PID 权限兼容改动之前。拒绝 PID 探测的场景已用本地模拟测试覆盖，仍需在 dsh 内确认实际失败位置。当前证据不能证明 dsh 一定终止进程树，也不能证明独立宿主是必要方案。
 
 ## 公开站点复测
 
