@@ -57,4 +57,11 @@ test('session discovery is read-only and detects a reused port before sending cr
   assert.equal(requests[0].options.headers,undefined)
   assert.equal(JSON.parse(await readFile(stateFile('wrong'),'utf8')).session,'previous')
   assert.deepEqual((await named('live',{cmd:'status'})).warnings,['DAEMON_CODE_CHANGED'])
+  t.mock.method(process,'kill',()=>{throw Object.assign(Error('restricted'),{code:'EPERM'})})
+  requests.length=0
+  assert.equal((await named('live',{cmd:'status'})).session,'actual')
+  assert.equal(requests[0].options.headers,undefined)
+  assert.equal((await sessions()).find(s=>s.name==='live').state,'paused')
+  await assert.rejects(named('wrong',{cmd:'status'}),/SESSION_IDENTITY_MISMATCH/)
+  await assert.rejects(named('legacy',{cmd:'status'}),{code:'EPERM'})
 })

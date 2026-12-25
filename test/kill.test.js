@@ -36,6 +36,13 @@ test('global kill targets instances and only prunes confirmed stale records',{ti
   await writeFile(gone,JSON.stringify({...info,pid,session:randomUUID()}))
   const uncertain=stateFile('uncertain')
   await writeFile(uncertain,JSON.stringify({...info,session:randomUUID()}))
+  for(const args of [['snap'],['open','about:blank','--keep-open']]){
+    const result=run(1,'-s=gone',...args)
+    assert.equal(result.error,'SESSION_STALE')
+    assert.equal(result.executed,null)
+    assert.match(result.hint,/host shutdown/)
+    assert.equal(JSON.parse(await readFile(gone,'utf8')).pid,pid)
+  }
   process.chdir(base)
   const list=()=>run(0,'sessions').sessions
   const rows=list()

@@ -7,7 +7,7 @@ import { writes, commands } from './lib/commands.js'
 import { exportTrace } from './lib/trace.js'
 import { Controls, frameFailure } from './lib/controls.js'
 import { combinePlugins } from './lib/plugins.js'
-import { settle } from './lib/runtime.js'
+import { settle, listTabs } from './lib/runtime.js'
 export { definePlugin, loadPlugins } from './lib/plugins.js'
 export { diagnose }
 
@@ -68,6 +68,8 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
   }
   const history = []
   let paused = false, counts, queue = Promise.resolve()
+  let tabBaseline
+  const newTabs=()=>context.pages().flatMap((p,i)=>tabBaseline && !tabBaseline.has(p)?[i]:[])
   const current = () => page.isClosed() ? context.pages().at(-1) : page
   async function activate(next) {
     if (!next) throw Error('TAB_NOT_FOUND')
@@ -118,9 +120,10 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
     const snapshot = () => controls.scan(page,{diff,scope:frame ? frames(page,frame)[0] : undefined,limit:c.limit,brief:c.brief,compact:c.compact})
     switch (cmd) {
       case 'tab-list':
-        return {tabs:await Promise.all(pages.map(async (p,index) => ({index,active:p === page,title:await p.title(),url:p.url()})))}
+        return listTabs(context,page,tabBaseline,c.timeout)
       case 'tab-select':
         await activate(pages[c.index ?? 0])
+        tabBaseline=undefined
         controls.active=await detect(page,cmd)
         return snapshot()
       case 'tab-close': {
@@ -135,6 +138,7 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
       case 'tab-new':
       case 'open':
         if ((cmd === 'open' || url) && !['http:', 'https:', 'file:', 'data:','about:'].includes(new URL(url).protocol)) throw Error('INVALID_URL')
+        tabBaseline=undefined
         if (cmd === 'tab-new') await activate(await context.newPage())
         await controls.clear()
         if (url) await page.goto(url, { waitUntil:'domcontentloaded', timeout:20000 })
@@ -169,7 +173,10 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         const opened=p=>{popup=p}
         const source=page
         const watch=['click','dblclick','press'].includes(cmd)
-        if (watch) source.on('popup',opened)
+        if (watch) {
+          tabBaseline=new WeakSet(pages)
+          source.on('popup',opened)
+        }
         try {
           const data = await act(page,controls,plugin,c,event)
           if (data !== undefined) return data
@@ -205,6 +212,10 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         }
         controls.active=active
         const data = await perform(command,event)
+        if (['click','dblclick','press','snap','wait','wait-for','wait-loading'].includes(command.cmd)){
+          const added=newTabs()
+          if(added.length)data.newTabs=added
+        }
         if (recovered) (data.warnings ||= []).push('PAGE_REPLACED')
         event.ok = true
         for(const p of controls.active) {
@@ -219,6 +230,7 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         return data
       } catch (error) {
         const e=frameFailure(null,error)
+        if(e.message==='WAIT_TIMEOUT' && newTabs().length)e.newTabs=newTabs()
         Object.assign(event,diagnose(e))
         for (const p of active) {
           try { await p.onError?.({...input,error:event.error}) } catch {}

@@ -112,8 +112,8 @@ async function main(args, defaults) {
       result = { ok: true, ...data }
     } catch (error) {
       const known = /^[A-Z_]+$/.test(error.message)
-      result = { ok: false, ...diagnose(error),
-        executed: known && !['FILL_MISMATCH','FOCUS_LOST'].includes(error.message) ? false : null }
+      result = { ok: false,
+        executed: known && !['FILL_MISMATCH','FOCUS_LOST'].includes(error.message) ? false : null, ...diagnose(error) }
       if (!interactive) process.exitCode = 1
     }
     emit(result)
@@ -146,7 +146,11 @@ async function main(args, defaults) {
 }
 export function createCLI({pluginPaths=[]}={}) {
   return {run:(args=process.argv.slice(2))=>main(args,pluginPaths).catch(error => {
-  emit({ ok: false, error: /^[A-Z_]+$/.test(error.message) ? error.message : 'SESSION_FAILED' })
+  if(error.message==='SESSION_STALE')emit({ok:false,error:'SESSION_STALE',executed:null,
+    hint:'The original daemon has exited. Verify prior actions. --keep-open cannot prevent host shutdown. Use close to clear this record before starting a new session from a persistent terminal.'})
+  else if(['EPERM','EACCES'].includes(error.code))emit({ok:false,error:'ACCESS_DENIED',executed:null,
+    hint:'Host access denied. Verify the original instance from the launching terminal before retrying.'})
+  else emit({ ok: false, error: /^[A-Z_]+$/.test(error.message) ? error.message : 'SESSION_FAILED' })
   process.exitCode = 1
   process.stdin.pause()
   })}

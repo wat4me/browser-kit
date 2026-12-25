@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync,spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -41,7 +41,7 @@ test('separate CLI processes share a page, Studio takes over and reviews evidenc
   }
   const call = (...args) => invoke('-s=check',...args)
   t.after(() => {
-    if (existsSync(join(cwd,'.browser-kit','.sessions','check.json'))) call('close')
+    call('close','--force')
     rmSync(cwd,{recursive:true,force:true,maxRetries:5})
   })
   const plugin = fileURLToPath(new URL('../examples/orders.plugin.mjs',import.meta.url))

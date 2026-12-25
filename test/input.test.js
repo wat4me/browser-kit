@@ -35,6 +35,24 @@ test('CDP mouse, drag and keyboard operate on the intended frame',async t=>{
   assert.throws(()=>parseCommand(['click','A','--input=other']))
 })
 
+test('CDP double click stops on recycled rows and reports an uncertain result',async t=>{
+  const b=await launch()
+  t.after(()=>b.close())
+  for(const target of ['ref','css:button','Save']){
+    await b.page.setContent(`<div data-row-key="first"><button onclick="
+      window.hits.push(this.parentNode.dataset.rowKey)
+      this.parentNode.dataset.rowKey='second'">Save</button></div>`)
+    await b.page.evaluate(()=>window.hits=[])
+    const ref=(await b.send({cmd:'snap'})).controls[0].ref
+    await assert.rejects(b.send({cmd:'dblclick',input:'cdp',ref:target==='ref'?ref:target}),error=>{
+      assert.equal(error.message,'DOUBLE_CLICK_UNCERTAIN')
+      assert.equal(diagnose(error).executed,null)
+      return true
+    })
+    assert.deepEqual(await b.page.evaluate(()=>window.hits),['first'])
+  }
+})
+
 test('CDP rechecks the record binding after mouse movement',async t=>{
   const b=await launch()
   t.after(()=>b.close())
