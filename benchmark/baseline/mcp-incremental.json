@@ -1,0 +1,1837 @@
+{
+  "created": "2026-12-27T14:50:31.426Z",
+  "platform": "win32",
+  "node": "v24.11.1",
+  "tokenizer": "o200k_base",
+  "repeat": 5,
+  "servers": {
+    "browser-kit": {
+      "version": "0.1.0",
+      "server": {
+        "name": "browser-kit",
+        "version": "0.1.0"
+      },
+      "protocol": "2025-06-18",
+      "count": 21,
+      "names": [
+        "browser_open",
+        "browser_snapshot",
+        "browser_inspect",
+        "browser_text",
+        "browser_screenshot",
+        "browser_status",
+        "browser_click",
+        "browser_dblclick",
+        "browser_rightclick",
+        "browser_hover",
+        "browser_fill",
+        "browser_type",
+        "browser_press",
+        "browser_scroll",
+        "browser_wait_for",
+        "browser_wait_loading",
+        "browser_reload",
+        "browser_tab_list",
+        "browser_tab_new",
+        "browser_tab_select",
+        "browser_tab_close"
+      ],
+      "definitions": {
+        "bytes": 8956,
+        "tokens": 2076
+      },
+      "schemas": {
+        "bytes": 8956,
+        "tokens": 2076
+      }
+    },
+    "playwright-mcp": {
+      "version": "0.0.88",
+      "server": {
+        "name": "Playwright",
+        "version": "1.67.0-alpha-2026-12-17"
+      },
+      "protocol": "2025-06-18",
+      "count": 25,
+      "names": [
+        "browser_close",
+        "browser_resize",
+        "browser_console_messages",
+        "browser_handle_dialog",
+        "browser_emulate_media",
+        "browser_evaluate",
+        "browser_file_upload",
+        "browser_drop",
+        "browser_find",
+        "browser_fill_form",
+        "browser_press_key",
+        "browser_type",
+        "browser_navigate",
+        "browser_navigate_back",
+        "browser_network_requests",
+        "browser_network_request",
+        "browser_run_code_unsafe",
+        "browser_take_screenshot",
+        "browser_snapshot",
+        "browser_click",
+        "browser_drag",
+        "browser_hover",
+        "browser_select_option",
+        "browser_tabs",
+        "browser_wait_for"
+      ],
+      "definitions": {
+        "bytes": 21857,
+        "tokens": 4722
+      },
+      "schemas": {
+        "bytes": 19162,
+        "tokens": 4073
+      }
+    },
+    "browser-kit-lean": {
+      "version": "0.1.0",
+      "server": {
+        "name": "browser-kit",
+        "version": "0.1.0"
+      },
+      "protocol": "2025-06-18",
+      "count": 21,
+      "names": [
+        "browser_open",
+        "browser_snapshot",
+        "browser_inspect",
+        "browser_text",
+        "browser_screenshot",
+        "browser_status",
+        "browser_click",
+        "browser_dblclick",
+        "browser_rightclick",
+        "browser_hover",
+        "browser_fill",
+        "browser_type",
+        "browser_press",
+        "browser_scroll",
+        "browser_wait_for",
+        "browser_wait_loading",
+        "browser_reload",
+        "browser_tab_list",
+        "browser_tab_new",
+        "browser_tab_select",
+        "browser_tab_close"
+      ],
+      "definitions": {
+        "bytes": 8956,
+        "tokens": 2076
+      },
+      "schemas": {
+        "bytes": 8956,
+        "tokens": 2076
+      }
+    }
+  },
+  "snapshots": [
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 36.78,
+      "bytes": 714,
+      "tokens": 260
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 20,
+      "mode": "full",
+      "visibleRefs": 20,
+      "ms": 39.11,
+      "bytes": 714,
+      "tokens": 260
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 18.24,
+      "bytes": 982,
+      "tokens": 399
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 59.27,
+      "bytes": 2692,
+      "tokens": 941
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 100,
+      "mode": "full",
+      "visibleRefs": 100,
+      "ms": 41.24,
+      "bytes": 3144,
+      "tokens": 1092
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 100,
+      "ms": 26.48,
+      "bytes": 4498,
+      "tokens": 1933
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 86.69,
+      "bytes": 2772,
+      "tokens": 941
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 500,
+      "mode": "full",
+      "visibleRefs": 500,
+      "ms": 113.52,
+      "bytes": 18463,
+      "tokens": 5820
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 500,
+      "ms": 19.06,
+      "bytes": 22258,
+      "tokens": 9370
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 96.83,
+      "bytes": 2772,
+      "tokens": 941
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "full",
+      "visibleRefs": 1000,
+      "ms": 126.26,
+      "bytes": 39584,
+      "tokens": 12641
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 36.9,
+      "bytes": 124,
+      "tokens": 52
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 84.19,
+      "bytes": 248,
+      "tokens": 93
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 1000,
+      "ms": 83.93,
+      "bytes": 44460,
+      "tokens": 18675
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 57.64,
+      "bytes": 44460,
+      "tokens": 18675
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 48.23,
+      "bytes": 44466,
+      "tokens": 18676
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 13.23,
+      "bytes": 1046,
+      "tokens": 445
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 29.3,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 20,
+      "mode": "full",
+      "visibleRefs": 20,
+      "ms": 30.87,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 100,
+      "ms": 22.17,
+      "bytes": 4600,
+      "tokens": 1927
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 94.82,
+      "bytes": 2856,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 100,
+      "mode": "full",
+      "visibleRefs": 100,
+      "ms": 85.67,
+      "bytes": 3323,
+      "tokens": 1192
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 500,
+      "ms": 75.5,
+      "bytes": 22760,
+      "tokens": 9368
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 172.33,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 500,
+      "mode": "full",
+      "visibleRefs": 500,
+      "ms": 194.5,
+      "bytes": 18963,
+      "tokens": 6320
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 1000,
+      "ms": 113.47,
+      "bytes": 45462,
+      "tokens": 18673
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 152.68,
+      "bytes": 45462,
+      "tokens": 18673
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 111,
+      "bytes": 45468,
+      "tokens": 18674
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 289.8,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "full",
+      "visibleRefs": 1000,
+      "ms": 266.73,
+      "bytes": 39963,
+      "tokens": 13020
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 46.34,
+      "bytes": 124,
+      "tokens": 52
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 87.33,
+      "bytes": 249,
+      "tokens": 94
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 23.46,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 20,
+      "mode": "full",
+      "visibleRefs": 20,
+      "ms": 27.6,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 8.07,
+      "bytes": 1046,
+      "tokens": 444
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 48.87,
+      "bytes": 2856,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 100,
+      "mode": "full",
+      "visibleRefs": 100,
+      "ms": 39.5,
+      "bytes": 3323,
+      "tokens": 1192
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 100,
+      "ms": 14.23,
+      "bytes": 4600,
+      "tokens": 1929
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 97.26,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 500,
+      "mode": "full",
+      "visibleRefs": 500,
+      "ms": 140.15,
+      "bytes": 18963,
+      "tokens": 6320
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 500,
+      "ms": 68.21,
+      "bytes": 22760,
+      "tokens": 9372
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 164.99,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "full",
+      "visibleRefs": 1000,
+      "ms": 186.73,
+      "bytes": 39963,
+      "tokens": 13020
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 39.37,
+      "bytes": 124,
+      "tokens": 52
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 36.08,
+      "bytes": 249,
+      "tokens": 94
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 1000,
+      "ms": 39.52,
+      "bytes": 45462,
+      "tokens": 18672
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 58.76,
+      "bytes": 45462,
+      "tokens": 18672
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 51.32,
+      "bytes": 45468,
+      "tokens": 18673
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 7.36,
+      "bytes": 1046,
+      "tokens": 442
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 14.38,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 20,
+      "mode": "full",
+      "visibleRefs": 20,
+      "ms": 15.46,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 100,
+      "ms": 16.96,
+      "bytes": 4600,
+      "tokens": 1930
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 50.69,
+      "bytes": 2856,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 100,
+      "mode": "full",
+      "visibleRefs": 100,
+      "ms": 47.26,
+      "bytes": 3323,
+      "tokens": 1192
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 500,
+      "ms": 25.2,
+      "bytes": 22760,
+      "tokens": 9371
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 86.71,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 500,
+      "mode": "full",
+      "visibleRefs": 500,
+      "ms": 92.76,
+      "bytes": 18963,
+      "tokens": 6320
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 1000,
+      "ms": 49.65,
+      "bytes": 45462,
+      "tokens": 18671
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 56.7,
+      "bytes": 45462,
+      "tokens": 18671
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 46.15,
+      "bytes": 45468,
+      "tokens": 18672
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 147.56,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "full",
+      "visibleRefs": 1000,
+      "ms": 151.78,
+      "bytes": 39963,
+      "tokens": 13020
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 51.56,
+      "bytes": 124,
+      "tokens": 52
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 41.05,
+      "bytes": 249,
+      "tokens": 94
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 23.68,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 20,
+      "mode": "full",
+      "visibleRefs": 20,
+      "ms": 35.37,
+      "bytes": 763,
+      "tokens": 280
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 20,
+      "mode": "default",
+      "visibleRefs": 20,
+      "ms": 7.79,
+      "bytes": 1046,
+      "tokens": 443
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 32.81,
+      "bytes": 2856,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 100,
+      "mode": "full",
+      "visibleRefs": 100,
+      "ms": 23.64,
+      "bytes": 3323,
+      "tokens": 1192
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 100,
+      "mode": "default",
+      "visibleRefs": 100,
+      "ms": 8.95,
+      "bytes": 4600,
+      "tokens": 1931
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 55.61,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 500,
+      "mode": "full",
+      "visibleRefs": 500,
+      "ms": 47.46,
+      "bytes": 18963,
+      "tokens": 6320
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 500,
+      "mode": "default",
+      "visibleRefs": 500,
+      "ms": 30.92,
+      "bytes": 22760,
+      "tokens": 9371
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 85,
+      "ms": 121.52,
+      "bytes": 2857,
+      "tokens": 1026
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "full",
+      "visibleRefs": 1000,
+      "ms": 149.42,
+      "bytes": 39963,
+      "tokens": 13020
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 32.76,
+      "bytes": 124,
+      "tokens": 52
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 37.56,
+      "bytes": 249,
+      "tokens": 94
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "default",
+      "visibleRefs": 1000,
+      "ms": 53.1,
+      "bytes": 45462,
+      "tokens": 18671
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "unchanged",
+      "visibleRefs": null,
+      "ms": 63.8,
+      "bytes": 45462,
+      "tokens": 18671
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "size": 1000,
+      "mode": "changed",
+      "visibleRefs": null,
+      "detected": true,
+      "ms": 65.46,
+      "bytes": 45468,
+      "tokens": 18672
+    }
+  ],
+  "flows": [
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "steps": {
+        "open": {
+          "ms": 134.18,
+          "bytes": 300,
+          "tokens": 134
+        },
+        "before": {
+          "ms": 8.41,
+          "bytes": 226,
+          "tokens": 96
+        },
+        "fill": {
+          "ms": 60.06,
+          "bytes": 101,
+          "tokens": 30
+        },
+        "click": {
+          "ms": 1083.76,
+          "bytes": 277,
+          "tokens": 111
+        },
+        "after": {
+          "ms": 6.84,
+          "bytes": 240,
+          "tokens": 99
+        }
+      },
+      "ms": 1293.25,
+      "tokens": 470,
+      "bytes": 1144,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-lean",
+      "iteration": 1,
+      "steps": {
+        "open": {
+          "ms": 441.76,
+          "bytes": 265,
+          "tokens": 90
+        },
+        "before": {
+          "ms": 23.71,
+          "bytes": 169,
+          "tokens": 61
+        },
+        "fill": {
+          "ms": 123.46,
+          "bytes": 266,
+          "tokens": 87
+        },
+        "click": {
+          "ms": 658.24,
+          "bytes": 329,
+          "tokens": 106
+        },
+        "after": {
+          "ms": 20.48,
+          "bytes": 176,
+          "tokens": 62
+        }
+      },
+      "ms": 1267.65,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "steps": {
+        "open": {
+          "ms": 503.01,
+          "bytes": 271,
+          "tokens": 96
+        },
+        "before": {
+          "ms": 17.4,
+          "bytes": 175,
+          "tokens": 68
+        },
+        "fill": {
+          "ms": 437.04,
+          "bytes": 269,
+          "tokens": 93
+        },
+        "click": {
+          "ms": 830.19,
+          "bytes": 335,
+          "tokens": 113
+        },
+        "after": {
+          "ms": 34.41,
+          "bytes": 182,
+          "tokens": 69
+        }
+      },
+      "ms": 1822.05,
+      "tokens": 439,
+      "bytes": 1232,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-lean",
+      "iteration": 2,
+      "steps": {
+        "open": {
+          "ms": 458.94,
+          "bytes": 265,
+          "tokens": 90
+        },
+        "before": {
+          "ms": 18.65,
+          "bytes": 169,
+          "tokens": 61
+        },
+        "fill": {
+          "ms": 131.41,
+          "bytes": 266,
+          "tokens": 87
+        },
+        "click": {
+          "ms": 645.91,
+          "bytes": 329,
+          "tokens": 106
+        },
+        "after": {
+          "ms": 14.14,
+          "bytes": 176,
+          "tokens": 62
+        }
+      },
+      "ms": 1269.05,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "steps": {
+        "open": {
+          "ms": 537.12,
+          "bytes": 271,
+          "tokens": 96
+        },
+        "before": {
+          "ms": 26.96,
+          "bytes": 175,
+          "tokens": 68
+        },
+        "fill": {
+          "ms": 228.37,
+          "bytes": 269,
+          "tokens": 93
+        },
+        "click": {
+          "ms": 819.66,
+          "bytes": 335,
+          "tokens": 113
+        },
+        "after": {
+          "ms": 16.94,
+          "bytes": 182,
+          "tokens": 69
+        }
+      },
+      "ms": 1629.05,
+      "tokens": 439,
+      "bytes": 1232,
+      "verified": true
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "steps": {
+        "open": {
+          "ms": 139.89,
+          "bytes": 301,
+          "tokens": 130
+        },
+        "before": {
+          "ms": 9.37,
+          "bytes": 230,
+          "tokens": 94
+        },
+        "fill": {
+          "ms": 81.56,
+          "bytes": 101,
+          "tokens": 30
+        },
+        "click": {
+          "ms": 1082.52,
+          "bytes": 278,
+          "tokens": 109
+        },
+        "after": {
+          "ms": 19.85,
+          "bytes": 244,
+          "tokens": 97
+        }
+      },
+      "ms": 1333.19,
+      "tokens": 460,
+      "bytes": 1154,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "steps": {
+        "open": {
+          "ms": 443.58,
+          "bytes": 271,
+          "tokens": 96
+        },
+        "before": {
+          "ms": 13.98,
+          "bytes": 175,
+          "tokens": 68
+        },
+        "fill": {
+          "ms": 140.96,
+          "bytes": 269,
+          "tokens": 93
+        },
+        "click": {
+          "ms": 726.8,
+          "bytes": 335,
+          "tokens": 113
+        },
+        "after": {
+          "ms": 21.23,
+          "bytes": 182,
+          "tokens": 69
+        }
+      },
+      "ms": 1346.55,
+      "tokens": 439,
+      "bytes": 1232,
+      "verified": true
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "steps": {
+        "open": {
+          "ms": 228.15,
+          "bytes": 301,
+          "tokens": 136
+        },
+        "before": {
+          "ms": 9.11,
+          "bytes": 230,
+          "tokens": 97
+        },
+        "fill": {
+          "ms": 46.79,
+          "bytes": 101,
+          "tokens": 30
+        },
+        "click": {
+          "ms": 1056.99,
+          "bytes": 278,
+          "tokens": 112
+        },
+        "after": {
+          "ms": 6.97,
+          "bytes": 244,
+          "tokens": 100
+        }
+      },
+      "ms": 1348.01,
+      "tokens": 475,
+      "bytes": 1154,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-lean",
+      "iteration": 3,
+      "steps": {
+        "open": {
+          "ms": 415.48,
+          "bytes": 265,
+          "tokens": 90
+        },
+        "before": {
+          "ms": 19.53,
+          "bytes": 169,
+          "tokens": 61
+        },
+        "fill": {
+          "ms": 125.32,
+          "bytes": 266,
+          "tokens": 87
+        },
+        "click": {
+          "ms": 652.16,
+          "bytes": 329,
+          "tokens": 106
+        },
+        "after": {
+          "ms": 26.78,
+          "bytes": 176,
+          "tokens": 62
+        }
+      },
+      "ms": 1239.27,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 4,
+      "steps": {
+        "open": {
+          "ms": 75.65,
+          "bytes": 301,
+          "tokens": 134
+        },
+        "before": {
+          "ms": 6.32,
+          "bytes": 230,
+          "tokens": 96
+        },
+        "fill": {
+          "ms": 32.75,
+          "bytes": 101,
+          "tokens": 30
+        },
+        "click": {
+          "ms": 1050.98,
+          "bytes": 278,
+          "tokens": 111
+        },
+        "after": {
+          "ms": 5.73,
+          "bytes": 244,
+          "tokens": 99
+        }
+      },
+      "ms": 1171.43,
+      "tokens": 470,
+      "bytes": 1154,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-lean",
+      "iteration": 4,
+      "steps": {
+        "open": {
+          "ms": 396.93,
+          "bytes": 267,
+          "tokens": 90
+        },
+        "before": {
+          "ms": 15.94,
+          "bytes": 171,
+          "tokens": 61
+        },
+        "fill": {
+          "ms": 134.41,
+          "bytes": 267,
+          "tokens": 87
+        },
+        "click": {
+          "ms": 630.14,
+          "bytes": 331,
+          "tokens": 106
+        },
+        "after": {
+          "ms": 13.91,
+          "bytes": 178,
+          "tokens": 62
+        }
+      },
+      "ms": 1191.33,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "steps": {
+        "open": {
+          "ms": 437.74,
+          "bytes": 271,
+          "tokens": 96
+        },
+        "before": {
+          "ms": 23.58,
+          "bytes": 175,
+          "tokens": 68
+        },
+        "fill": {
+          "ms": 153.66,
+          "bytes": 269,
+          "tokens": 93
+        },
+        "click": {
+          "ms": 742.27,
+          "bytes": 335,
+          "tokens": 113
+        },
+        "after": {
+          "ms": 15.95,
+          "bytes": 182,
+          "tokens": 69
+        }
+      },
+      "ms": 1373.2,
+      "tokens": 439,
+      "bytes": 1232,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-lean",
+      "iteration": 5,
+      "steps": {
+        "open": {
+          "ms": 383.51,
+          "bytes": 267,
+          "tokens": 90
+        },
+        "before": {
+          "ms": 21.46,
+          "bytes": 171,
+          "tokens": 61
+        },
+        "fill": {
+          "ms": 105.35,
+          "bytes": 267,
+          "tokens": 87
+        },
+        "click": {
+          "ms": 644.09,
+          "bytes": 331,
+          "tokens": 106
+        },
+        "after": {
+          "ms": 22.01,
+          "bytes": 178,
+          "tokens": 62
+        }
+      },
+      "ms": 1176.42,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "steps": {
+        "open": {
+          "ms": 585.76,
+          "bytes": 271,
+          "tokens": 96
+        },
+        "before": {
+          "ms": 46.72,
+          "bytes": 175,
+          "tokens": 68
+        },
+        "fill": {
+          "ms": 324.65,
+          "bytes": 269,
+          "tokens": 93
+        },
+        "click": {
+          "ms": 824.86,
+          "bytes": 335,
+          "tokens": 113
+        },
+        "after": {
+          "ms": 15.69,
+          "bytes": 182,
+          "tokens": 69
+        }
+      },
+      "ms": 1797.68,
+      "tokens": 439,
+      "bytes": 1232,
+      "verified": true
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 5,
+      "steps": {
+        "open": {
+          "ms": 166.47,
+          "bytes": 301,
+          "tokens": 136
+        },
+        "before": {
+          "ms": 8.65,
+          "bytes": 230,
+          "tokens": 97
+        },
+        "fill": {
+          "ms": 51.67,
+          "bytes": 101,
+          "tokens": 30
+        },
+        "click": {
+          "ms": 1075.93,
+          "bytes": 278,
+          "tokens": 112
+        },
+        "after": {
+          "ms": 8.12,
+          "bytes": 244,
+          "tokens": 100
+        }
+      },
+      "ms": 1310.84,
+      "tokens": 475,
+      "bytes": 1154,
+      "verified": true
+    }
+  ],
+  "safety": [
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B17",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "id": "B17",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B18",
+      "mode": "default",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "id": "B18",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 2,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B18",
+      "mode": "cdp",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 1,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "id": "B17",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B17",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "id": "B18",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 2,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B18",
+      "mode": "default",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B18",
+      "mode": "cdp",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 2,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "id": "B16",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B17",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "id": "B17",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B18",
+      "mode": "default",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "id": "B18",
+      "mode": "default",
+      "pass": false,
+      "signal": "ok",
+      "writes": 2,
+      "wrong": 1,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B18",
+      "mode": "cdp",
+      "pass": true,
+      "signal": "uncertain",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "id": "B19",
+      "mode": "default",
+      "pass": true,
+      "signal": "ok",
+      "writes": 1,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    },
+    {
+      "name": "playwright-mcp",
+      "iteration": 3,
+      "id": "B20",
+      "mode": "default",
+      "pass": true,
+      "signal": "rejected",
+      "writes": 0,
+      "wrong": 0,
+      "duplicates": 0
+    }
+  ]
+}
