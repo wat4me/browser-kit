@@ -16,11 +16,16 @@ const packages={
 export const tools=Object.keys(packages)
 
 // Each MCP request is a single line. Only the tool's visible text is measured.
-function mcp(script,options) {
-  const child=spawn(process.execPath,[script,'--headless','--isolated','--browser=chrome','--viewport-size=1280x720','--timeout-action=2500'],{...options,stdio:['pipe','pipe','ignore']})
-  let id=0
+const playwrightArgs=['--headless','--isolated','--browser=chrome','--viewport-size=1280x720','--timeout-action=2500']
+export function mcpClient(script,options,args=playwrightArgs) {
+  const child=spawn(process.execPath,[script,...args],{...options,stdio:['pipe','pipe','ignore']})
+  const closed=new Promise(resolve=>child.once('close',resolve))
+  let id=0,disconnected=false
   const pending=new Map()
-  const fail=()=>{for(const done of pending.values())done({error:{message:'MCP disconnected'}})}
+  const fail=()=>{
+    disconnected=true
+    for(const done of pending.values())done({error:{message:'MCP disconnected'}})
+  }
   child.on('error',fail).on('exit',fail)
   child.stdin.on('error',fail)
   createInterface({input:child.stdout}).on('line',line=>{
@@ -28,6 +33,7 @@ function mcp(script,options) {
   })
   const send=data=>child.stdin.write(JSON.stringify({jsonrpc:'2.0',...data})+'\n')
   const rpc=(method,params)=>new Promise((accept,reject)=>{
+    if(disconnected)return reject(Error('MCP disconnected'))
     const key=++id
     const timer=setTimeout(()=>done({error:{message:'MCP timeout'}}),30000)
     function done({error,result}){
@@ -42,14 +48,39 @@ function mcp(script,options) {
   async function call(name,args={}){
     const res=await rpc('tools/call',{name,arguments:args})
     const text=res.content.map(c=>c.text).join('\n')
-    if(res.isError || text.startsWith('### Error'))throw Error(text.slice(0,300))
+    if(res.isError || text.startsWith('### Error'))throw Object.assign(Error(text.slice(0,300)),{stdout:text})
     return text
   }
   return {
-    async start(){
-      await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'bk-bench',version:'1'}})
-      send({method:'notifications/initialized'})
+    call,
+    async list(){
+      const tools=[]
+      let cursor
+      do{
+        const page=await rpc('tools/list',{cursor})
+        tools.push(...page.tools)
+        cursor=page.nextCursor
+      }while(cursor)
+      return tools
     },
+    async start(){
+      const hello=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'bk-bench',version:'1'}})
+      send({method:'notifications/initialized'})
+      return hello
+    },
+    async end(){
+      child.stdin.end()
+      const timer=setTimeout(()=>child.kill(),20000)
+      try{if(await closed!==0)throw Error('MCP server ended abnormally')}finally{clearTimeout(timer)}
+    }
+  }
+}
+
+function mcp(script,options){
+  const client=mcpClient(script,options)
+  const {call}=client
+  return {
+    start:client.start,
     open:url=>call('browser_navigate',{url}),
     snapshot:()=>call('browser_snapshot'),
     fill:(target,text)=>call('browser_type',{target,text}),
@@ -58,7 +89,7 @@ function mcp(script,options) {
     select:index=>call('browser_tabs',{action:'select',index:Number(index)}),
     click:(ref,doubleClick)=>call('browser_click',{target:ref,doubleClick,element:'Approval button'}),
     async close(){
-      try{if(!child.exitCode)await call('browser_close')}finally{child.stdin.end();setTimeout(()=>child.kill(),2000).unref()}
+      try{await call('browser_close')}finally{await client.end()}
     }
   }
 }

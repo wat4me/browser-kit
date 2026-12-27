@@ -36,6 +36,36 @@ browser-kit -s=demo show
 
 本地链接指向源码目录，修改源码后新进程直接使用新代码。移动仓库后请在新位置重新执行 `npm link`。取消链接可执行 `npm unlink -g browser-kit-local`。不希望注册全局命令时，也可在仓库根目录使用 `node cli.js` 代替 `browser-kit`。
 
+## MCP Server
+
+让支持 MCP 的客户端启动 `browser-kit mcp`。服务通过标准输入输出通信，无需 Rust、模型密钥或单独配置端口。若客户端使用 `mcpServers`，可以合并以下配置。
+
+```json
+{
+  "mcpServers": {
+    "browser-kit": {
+      "command": "browser-kit",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+如果客户端找不到全局命令，可用 `node` 和仓库中 `cli.js` 的绝对路径。以下是使用 TOML 的配置示例，请按实际安装位置和项目目录修改。
+
+```toml
+[mcp_servers.browser-kit]
+command = "node"
+args = ["D:/project/browser-kit/cli.js", "mcp"]
+cwd = "D:/project/browser-kit"
+```
+
+连接后可让 Agent 试试「打开 https://example.com，读取页面标题并返回一张截图」。服务提供 21 个工具。先用 `browser_open` 导航，再用 `browser_snapshot` 获取控件引用。默认返回紧凑快照，传 `{"diff":true}` 查看变化。通过 `browser_fill`、`browser_click` 等操作页面。用 `browser_screenshot` 获取经过隐私遮挡并归档的 JPEG。
+
+- **独立会话**。首次调用 `browser_open` 时创建，正常断开后自动关闭。可加 `--headed`、`--no-auto-shot`、`--no-learning`。在终端直接运行时，进程会等待 MCP 客户端发送消息。
+- **接入已有会话**。在同一工作目录先运行 `browser-kit -s=demo open about:blank`，将参数改为 `["mcp","-s=demo"]`。仅连接本项目当前实例，退出后保留浏览器。旧守护进程需用当前版本重新打开。用 `browser_status` 查看接管状态，`browser-kit show` 可以打开 Studio。
+- **调用边界**。仅向可信客户端开放。服务可在当前浏览器中导航和提交表单。仅支持 HTTP、HTTPS 和 `about:blank` 导航，不提供任意脚本、上传、本地文件路径或原始命令工具。页面内容可能传给客户端使用的模型。人工接管期间收到 `PAUSED` 时先等待交还，再取完整快照。取消排队命令会跳过执行，已经发出的操作可能完成。断线后先检查结果，避免重复提交。
+
 ## 给 AI 使用
 
 仓库提供项目技能 [browser-kit](../.agents/skills/browser-kit/SKILL.md)，包含会话选择、控件定位、结果验证、人工接管和控件挖掘。使用支持项目技能的 Codex 时，在仓库中新开对话即可尝试调用。其他项目可复制整个 `.agents/skills/browser-kit/` 到对应的项目技能目录，并确保 `browser-kit` 命令可用。
@@ -234,6 +264,8 @@ CLI 默认采集。新建命名会话时用 `browser-kit -s=demo open about:blan
 
 ### 性能基准
 
+多步任务可以使用可选的 [Rust 客户端](../native/README.md)，启动一次 `browser-kit -s=名称 pipe` 并保持进程运行。每行发送一个 JSON 参数数组，例如 `["snap","--compact"]`。运行 `npm run native:ipc` 可对比单次 HTTP、单次 IPC 和常驻连接。
+
 对比四种工具的快照大小、耗时、订单误操作和 Agent 任务，见[跨工具基准测试](../benchmark/README.md)。
 
 运行 `npm run benchmark`，用本机 Chrome 和合成页面测试快照、增量扫描、点击和 JPEG 采集耗时，并比较一万条记录的时间线首屏与空增量大小。每项计时先预热再采样 10 次，结果依赖本机负载。
@@ -287,7 +319,7 @@ browser-kit -s=demo fill e2 "测试文字" --input=cdp
 browser-kit -s=demo press Enter --input=cdp
 ```
 
-CDP 双击会在每次按下前复核目标节点、记录绑定和位置。若已经尝试派发首击，后续校验或派发失败会返回 `DOUBLE_CLICK_UNCERTAIN` 和 `executed: null`。第一击可能已经生效，先核实记录状态，禁止自动补点。
+默认 Playwright 和 CDP 双击都会在每次按下前复核目标节点、记录绑定和位置。若已经尝试派发首击，后续校验或派发失败会返回 `DOUBLE_CLICK_UNCERTAIN` 和 `executed: null`。第一击可能已经生效，先核实记录状态，禁止自动补点。
 
 CDP 通过浏览器输入协议派发鼠标事件、插入文本和发送按键。拖拽要求起点、终点在同一视口中。按键支持英文字母、数字、方向键、常用编辑键及 Control、Shift、Alt、Meta 组合，复杂快捷键可用默认策略。文件上传和滚动保持原来的专用实现。
 

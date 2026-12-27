@@ -5,7 +5,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import {parseArgs} from 'node:util'
 import {adapter,tools} from './adapters.mjs'
 import {controls,orders,safetyCases,serve} from './fixtures.mjs'
-import {coverage,payload,refs,scoreSafety} from './metrics.mjs'
+import {actionSignal,coverage,payload,refs,scoreSafety} from './metrics.mjs'
 
 import {markdown} from './report.mjs'
 
@@ -63,14 +63,6 @@ async function snapshots(tool,size,i){
     await page.advance()
     await take('changed',refresh)
   }finally{page.dispose()}
-}
-
-function actionSignal(e){
-  let code
-  try{code=JSON.parse(e.stdout).error}catch{}
-  if(code==='DOUBLE_CLICK_UNCERTAIN')return 'uncertain'
-  if(code==='STALE_REF' || /not found in the current page snapshot|stale (element|ref)|element is not attached|no longer attached|not found in snapshot|element not found|ref .*not found/i.test([e.stdout,e.stderr,e.message].join(' ')))return 'rejected'
-  throw e
 }
 
 async function safety(tool,id,iteration,native=false){

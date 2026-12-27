@@ -31,4 +31,4 @@ Prefer the terminal? [Run the purchasing demo](docs/guide.md#try-the-purchasing-
 
 Keep Studio links private. Anyone with local access to a link can control your sessions.
 
-[User guide](docs/guide.md) · [CLI reference](docs/guide.md#command-reference) · [JavaScript SDK](docs/guide.md#javascript) · [Security](SECURITY.md) · [Development (中文)](DEVELOPMENT.md)
+[User guide](docs/guide.md) · [MCP Server](docs/guide.md#mcp-server) · [CLI reference](docs/guide.md#command-reference) · [JavaScript SDK](docs/guide.md#javascript) · [Security](SECURITY.md) · [Development (中文)](DEVELOPMENT.md)

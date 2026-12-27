@@ -35,21 +35,42 @@ test('CDP mouse, drag and keyboard operate on the intended frame',async t=>{
   assert.throws(()=>parseCommand(['click','A','--input=other']))
 })
 
-test('CDP double click stops on recycled rows and reports an uncertain result',async t=>{
+test('both input strategies stop double clicks on recycled rows and report uncertainty',async t=>{
   const b=await launch()
   t.after(()=>b.close())
-  for(const target of ['ref','css:button','Save']){
+  for(const input of [undefined,'playwright','cdp'])for(const target of ['ref','css:button','Save']){
     await b.page.setContent(`<div data-row-key="first"><button onclick="
       window.hits.push(this.parentNode.dataset.rowKey)
       this.parentNode.dataset.rowKey='second'">Save</button></div>`)
     await b.page.evaluate(()=>window.hits=[])
     const ref=(await b.send({cmd:'snap'})).controls[0].ref
-    await assert.rejects(b.send({cmd:'dblclick',input:'cdp',ref:target==='ref'?ref:target}),error=>{
+    await assert.rejects(b.send({cmd:'dblclick',input,ref:target==='ref'?ref:target}),error=>{
       assert.equal(error.message,'DOUBLE_CLICK_UNCERTAIN')
       assert.equal(diagnose(error).executed,null)
       return true
     })
     assert.deepEqual(await b.page.evaluate(()=>window.hits),['first'])
+  }
+})
+
+test('Playwright double click preserves event counts and stops on replacement or movement',async t=>{
+  const b=await launch()
+  t.after(()=>b.close())
+  for(const change of ['none','replace','move']){
+    await b.page.setContent('<button>Save</button>')
+    await b.page.evaluate(change=>{
+      window.hits=[]
+      document.onclick=e=>{
+        hits.push(e.detail)
+        if(change==='replace')e.target.replaceWith(e.target.cloneNode(true))
+        if(change==='move')e.target.style.marginLeft='100px'
+      }
+      document.ondblclick=()=>hits.push('double')
+    },change)
+    const task=b.send({cmd:'dblclick',ref:'css:button'})
+    if(change==='none')await task
+    else await assert.rejects(task,/DOUBLE_CLICK_UNCERTAIN/)
+    assert.deepEqual(await b.page.evaluate(()=>hits),change==='none'?[1,2,'double']:[1])
   }
 })
 

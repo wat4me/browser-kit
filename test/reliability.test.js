@@ -31,6 +31,35 @@ test('only a current masked stream capture can be reused as before evidence',asy
   assert.equal(String(await stream.capture()),'safe4')
 })
 
+test('Studio shares masked evidence in flight, but fresh evidence never reuses a viewer frame',{timeout:5000},async t=>{
+  const page=new EventEmitter(),channel=new EventEmitter(),viewer=new EventEmitter()
+  const started=Promise.withResolvers(),shared=Promise.withResolvers(),sent=Promise.withResolvers()
+  let captures=0
+  Object.assign(channel,{send:async()=>{},detach:async()=>{}})
+  Object.assign(page,{
+    isClosed:()=>false,url:()=>'/masked',context:()=>({newCDPSession:async()=>channel}),
+    frames:()=>[{locator:()=>({count:async()=>{started.resolve();return 1}})}],
+    screenshot:async options=>{
+      assert.equal(options.mask.length,1)
+      if(++captures===1)return shared.promise
+      return Buffer.from('new')
+    }
+  })
+  Object.assign(viewer,{writeHead(){},flushHeaders(){},write(data){sent.resolve(JSON.parse(data))},end(){}})
+  const stream=createStream(()=>page,{privateSelectors:[]})
+  t.after(()=>stream.close())
+  stream.subscribe(viewer)
+  await started.promise
+  const capture=stream.capture()
+  await new Promise(resolve=>setImmediate(resolve))
+  shared.resolve(Buffer.from('safe'))
+  assert.equal(String(await capture),'safe')
+  assert.equal(Buffer.from((await sent.promise).data,'base64').toString(),'safe')
+  assert.equal(captures,1)
+  assert.equal(String(await stream.capture()),'new')
+  assert.equal(captures,2)
+})
+
 test('navigation of an existing frame invalidates both actions and waits',async t=>{
   const b=await launch()
   t.after(()=>b.close())

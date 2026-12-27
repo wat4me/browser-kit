@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline'
 import { appendFile, mkdir, readdir, readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
-import { parseCommand } from './lib/parse.js'
+import { parseCommand, parseNamed } from './lib/parse.js'
 import { commands, help, usage } from './lib/commands.js'
 import { diagnose } from './lib/record.js'
 import { named, closeAll, sessions, killSessions } from './lib/client.js'
@@ -30,6 +30,10 @@ async function main(args, defaults) {
   }
   if (['--help','help'].includes(args[0])) return console.log(help(args.slice(1)))
   if (args.length===2 && args[1]==='--help') return console.log(help([args[0]]))
+  if(args[0]==='mcp' || (args[0]?.startsWith('-s=') && args[1]==='mcp')){
+    const {serveMcp}=await import('./lib/mcp.js')
+    return serveMcp(args.filter((_,i)=>i!==(args[0]==='mcp'?0:1)),defaults)
+  }
   if (args[0]==='sessions') {
     if (args.length!==1) throw Error('INVALID_ARGUMENTS')
     return emit({sessions:await sessions()})
@@ -66,11 +70,7 @@ async function main(args, defaults) {
   const sessionFlag = options.find(a => a.startsWith('-s='))
   if (sessionFlag) {
     if(options.filter(a=>a.startsWith('-s=')).length!==1)throw Error('INVALID_ARGUMENTS')
-    const command = parseCommand(args.filter((_,i) => i !== options.indexOf(sessionFlag)))
-    const mode=options.findLast(a=>['--shots','--auto-shot','--no-auto-shot'].includes(a))
-    const keep=options.findLast(a=>['--keep-open','--no-keep-open'].includes(a))
-    if (mode) command.shots=mode!=='--no-auto-shot'
-    if (keep) command.keepOpen=keep==='--keep-open'
+    const command = parseNamed(args.filter((_,i) => i !== options.indexOf(sessionFlag)))
     const traceFile=options.find(a=>a.startsWith('--trace-file='))?.slice(13)
     const shotDir=options.find(a=>a.startsWith('--shot-dir='))?.slice(11)
     const result = await named(sessionFlag.slice(3),command,{run,task,recordKeys,pluginPaths,explicitPlugin,

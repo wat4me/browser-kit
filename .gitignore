@@ -15,5 +15,6 @@ screenshot-*.png
 coverage/
 test-results/
 benchmark/results/
+native/target/
 playwright-report/
 .DS_Store

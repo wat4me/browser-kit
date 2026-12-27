@@ -36,6 +36,36 @@ Run `browser-kit show` or `browser-kit sessions` anywhere to see all projects fo
 
 The global command links to your checkout. New processes pick up source changes. Run `npm link` again if you move the repository, or `npm unlink -g browser-kit-local` to remove the link. You can also substitute `node cli.js` for `browser-kit` at the repository root.
 
+## MCP Server
+
+Configure your MCP client to launch `browser-kit mcp` over stdio. No Rust build, model key or port configuration is required. For clients that use `mcpServers`, merge this entry into the configuration.
+
+```json
+{
+  "mcpServers": {
+    "browser-kit": {
+      "command": "browser-kit",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+If the global command is unavailable, run Node with an absolute path to `cli.js`. Adjust the paths in this TOML example for your installation and working directory.
+
+```toml
+[mcp_servers.browser-kit]
+command = "node"
+args = ["D:/project/browser-kit/cli.js", "mcp"]
+cwd = "D:/project/browser-kit"
+```
+
+Try asking your agent to open https://example.com, read the heading and return a screenshot. The server offers 21 tools. Start with `browser_open`, then call `browser_snapshot` for current control references. Snapshots are compact by default. Pass `{"diff":true}` for changes. Use `browser_fill` and `browser_click` to interact. `browser_screenshot` returns a masked JPEG and archives it.
+
+- **Private session**. The first `browser_open` creates a session. A normal disconnect closes it. Optional startup flags include `--headed`, `--no-auto-shot` and `--no-learning`. An interactive launch waits for MCP messages.
+- **Existing session**. Run `browser-kit -s=demo open about:blank` in the same working directory, then set the arguments to `["mcp","-s=demo"]`. The server binds to that instance and leaves it open after disconnect. Restart older daemons with the current code first. Check handoff state with `browser_status` and open Studio with `browser-kit show`.
+- **Scope**. Only connect trusted clients. The tools can navigate and submit forms. Navigation accepts HTTP, HTTPS and `about:blank`. The server exposes no arbitrary scripts, uploads, local paths or raw command runner. Page content may reach the client's model. On `PAUSED`, wait for human handback and refresh the snapshot. Cancellation skips queued calls. An in-flight action can still complete. Check the page before repeating a submission after disconnection.
+
 ## For agents
 
 The [browser-kit skill](../.agents/skills/browser-kit/SKILL.md) covers session selection, locating controls, verifying results, human handoffs, and mining control samples. Open a new Codex conversation in this repository to use it. For another project, copy the entire `.agents/skills/browser-kit/` directory into its skills directory and make sure `browser-kit` is on PATH.
@@ -253,6 +283,8 @@ The timeline follows new entries until you scroll away. Return to the latest ste
 
 ### Performance benchmarks
 
+For multi-step agents, the optional [Rust client](../native/README.md) supports `browser-kit -s=NAME pipe`. Keep the process open and send one JSON argument array per line, such as `["snap","--compact"]`. Run `npm run native:ipc` to compare fresh HTTP and IPC calls with a persistent connection.
+
 See the [cross-tool benchmark](../benchmark/README.md) for snapshot size, latency, order safety and Agent tasks.
 
 `npm run benchmark` measures snapshots, diffs, clicks, and JPEG capture on synthetic pages in local Chrome. It compares initial and empty incremental payloads for a 10,000-entry timeline. Each measurement uses a warm-up and ten samples. Local load affects timings.
@@ -306,7 +338,7 @@ browser-kit -s=demo fill e2 "Sample text" --input=cdp
 browser-kit -s=demo press Enter --input=cdp
 ```
 
-CDP double-clicks recheck the node, record binding, and position before each press. If dispatch has started and a later check or input fails, the result includes `DOUBLE_CLICK_UNCERTAIN` and `executed: null`. The first click may have taken effect. Check the record before proceeding and never automatically repeat the action.
+Both default Playwright and CDP double-clicks recheck the node, record binding, and position before each press. If dispatch has started and a later check or input fails, the result includes `DOUBLE_CLICK_UNCERTAIN` and `executed: null`. The first click may have taken effect. Check the record before proceeding and never automatically repeat the action.
 
 CDP sends mouse events, inserted text, and keys through the browser protocol. Drag endpoints must share a viewport. Supported keys include letters, digits, arrows, editing keys, and Control, Shift, Alt, and Meta combinations. Prefer Playwright for complex shortcuts. Uploads and scrolling use dedicated implementations.
 

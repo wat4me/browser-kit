@@ -1,0 +1,933 @@
+{
+  "created": "2026-12-27T09:12:33.218Z",
+  "platform": "win32",
+  "node": "v24.11.1",
+  "tokenizer": "o200k_base",
+  "repeat": 12,
+  "servers": {
+    "browser-kit-previous": {
+      "version": "0.1.0",
+      "server": {
+        "name": "browser-kit",
+        "version": "0.1.0"
+      },
+      "protocol": "2025-06-18",
+      "count": 21,
+      "names": [
+        "browser_open",
+        "browser_snapshot",
+        "browser_inspect",
+        "browser_text",
+        "browser_screenshot",
+        "browser_status",
+        "browser_click",
+        "browser_dblclick",
+        "browser_rightclick",
+        "browser_hover",
+        "browser_fill",
+        "browser_type",
+        "browser_press",
+        "browser_scroll",
+        "browser_wait_for",
+        "browser_wait_loading",
+        "browser_reload",
+        "browser_tab_list",
+        "browser_tab_new",
+        "browser_tab_select",
+        "browser_tab_close"
+      ],
+      "definitions": {
+        "bytes": 8956,
+        "tokens": 2076
+      },
+      "schemas": {
+        "bytes": 8956,
+        "tokens": 2076
+      }
+    },
+    "browser-kit": {
+      "version": "0.1.0",
+      "server": {
+        "name": "browser-kit",
+        "version": "0.1.0"
+      },
+      "protocol": "2025-06-18",
+      "count": 21,
+      "names": [
+        "browser_open",
+        "browser_snapshot",
+        "browser_inspect",
+        "browser_text",
+        "browser_screenshot",
+        "browser_status",
+        "browser_click",
+        "browser_dblclick",
+        "browser_rightclick",
+        "browser_hover",
+        "browser_fill",
+        "browser_type",
+        "browser_press",
+        "browser_scroll",
+        "browser_wait_for",
+        "browser_wait_loading",
+        "browser_reload",
+        "browser_tab_list",
+        "browser_tab_new",
+        "browser_tab_select",
+        "browser_tab_close"
+      ],
+      "definitions": {
+        "bytes": 8956,
+        "tokens": 2076
+      },
+      "schemas": {
+        "bytes": 8956,
+        "tokens": 2076
+      }
+    }
+  },
+  "snapshots": [],
+  "flows": [
+    {
+      "name": "browser-kit-previous",
+      "iteration": 1,
+      "steps": {
+        "open": {
+          "ms": 480.82,
+          "bytes": 265,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 23.04,
+          "bytes": 169,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 413.62,
+          "bytes": 266,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 775.33,
+          "bytes": 329,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 20.85,
+          "bytes": 176,
+          "tokens": 66
+        }
+      },
+      "ms": 1713.66,
+      "tokens": 423,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 1,
+      "steps": {
+        "open": {
+          "ms": 442.8,
+          "bytes": 265,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 17.2,
+          "bytes": 169,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 450.16,
+          "bytes": 266,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 741.62,
+          "bytes": 329,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 14.31,
+          "bytes": 176,
+          "tokens": 61
+        }
+      },
+      "ms": 1666.09,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 2,
+      "steps": {
+        "open": {
+          "ms": 466.12,
+          "bytes": 265,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 24.27,
+          "bytes": 169,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 209.75,
+          "bytes": 266,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 909.19,
+          "bytes": 329,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 30.19,
+          "bytes": 176,
+          "tokens": 61
+        }
+      },
+      "ms": 1639.52,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 2,
+      "steps": {
+        "open": {
+          "ms": 455.46,
+          "bytes": 265,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 14.42,
+          "bytes": 169,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 201.24,
+          "bytes": 266,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 755.63,
+          "bytes": 329,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 15.1,
+          "bytes": 176,
+          "tokens": 66
+        }
+      },
+      "ms": 1441.85,
+      "tokens": 423,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 3,
+      "steps": {
+        "open": {
+          "ms": 498.01,
+          "bytes": 265,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 10.9,
+          "bytes": 169,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 262.92,
+          "bytes": 266,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 784.42,
+          "bytes": 329,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 38.14,
+          "bytes": 176,
+          "tokens": 66
+        }
+      },
+      "ms": 1594.39,
+      "tokens": 423,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 3,
+      "steps": {
+        "open": {
+          "ms": 525.9,
+          "bytes": 265,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 16.64,
+          "bytes": 169,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 147.74,
+          "bytes": 266,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 747.84,
+          "bytes": 329,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 30.9,
+          "bytes": 176,
+          "tokens": 61
+        }
+      },
+      "ms": 1469.02,
+      "tokens": 406,
+      "bytes": 1205,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 4,
+      "steps": {
+        "open": {
+          "ms": 445.53,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 17.33,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 155.38,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 813.56,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 17.48,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1449.28,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 4,
+      "steps": {
+        "open": {
+          "ms": 480.4,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 13.9,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 247.56,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 827.13,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 15.74,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1584.73,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 5,
+      "steps": {
+        "open": {
+          "ms": 456.4,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 17.03,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 154.62,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 712.6,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 15.69,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1356.34,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 5,
+      "steps": {
+        "open": {
+          "ms": 443.84,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 15.91,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 126.51,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 807.77,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 23.16,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1417.19,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 6,
+      "steps": {
+        "open": {
+          "ms": 460.75,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 12.54,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 196.06,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 735.89,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 20.1,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1425.34,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 6,
+      "steps": {
+        "open": {
+          "ms": 423.54,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 10.93,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 179.09,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 825.68,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 32.71,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1471.95,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 7,
+      "steps": {
+        "open": {
+          "ms": 570.19,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 20.36,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 242.02,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 748.19,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 26.72,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1607.48,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 7,
+      "steps": {
+        "open": {
+          "ms": 518.37,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 26.76,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 275.53,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 834.49,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 37.75,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1692.9,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 8,
+      "steps": {
+        "open": {
+          "ms": 472.5,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 14.4,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 192.82,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 881.64,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 13.41,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1574.77,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 8,
+      "steps": {
+        "open": {
+          "ms": 471.91,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 17.45,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 169.77,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 765.72,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 26.34,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1451.19,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 9,
+      "steps": {
+        "open": {
+          "ms": 463.72,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 18.45,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 191,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 868.08,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 14.58,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1555.83,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 9,
+      "steps": {
+        "open": {
+          "ms": 458.66,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 12.94,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 220.78,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 748.06,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 17.92,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1458.36,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 10,
+      "steps": {
+        "open": {
+          "ms": 467.31,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 20.63,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 136.32,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 708.92,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 13.6,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1346.78,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 10,
+      "steps": {
+        "open": {
+          "ms": 448.5,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 18.5,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 235.92,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 760.62,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 16.76,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1480.3,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 11,
+      "steps": {
+        "open": {
+          "ms": 515.78,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 43.35,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 284.42,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 787.88,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 20.86,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1652.29,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 11,
+      "steps": {
+        "open": {
+          "ms": 446.37,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 17.22,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 142.57,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 712.21,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 19.46,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1337.83,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit",
+      "iteration": 12,
+      "steps": {
+        "open": {
+          "ms": 436.72,
+          "bytes": 267,
+          "tokens": 94
+        },
+        "before": {
+          "ms": 18.59,
+          "bytes": 171,
+          "tokens": 60
+        },
+        "fill": {
+          "ms": 139.64,
+          "bytes": 267,
+          "tokens": 86
+        },
+        "click": {
+          "ms": 695.17,
+          "bytes": 331,
+          "tokens": 105
+        },
+        "after": {
+          "ms": 20.68,
+          "bytes": 178,
+          "tokens": 61
+        }
+      },
+      "ms": 1310.8,
+      "tokens": 406,
+      "bytes": 1214,
+      "verified": true
+    },
+    {
+      "name": "browser-kit-previous",
+      "iteration": 12,
+      "steps": {
+        "open": {
+          "ms": 456.07,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "before": {
+          "ms": 17.12,
+          "bytes": 171,
+          "tokens": 65
+        },
+        "fill": {
+          "ms": 140.98,
+          "bytes": 267,
+          "tokens": 91
+        },
+        "click": {
+          "ms": 841.68,
+          "bytes": 331,
+          "tokens": 110
+        },
+        "after": {
+          "ms": 49.95,
+          "bytes": 178,
+          "tokens": 66
+        }
+      },
+      "ms": 1505.8,
+      "tokens": 423,
+      "bytes": 1214,
+      "verified": true
+    }
+  ],
+  "safety": []
+}

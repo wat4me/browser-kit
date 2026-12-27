@@ -14,7 +14,12 @@ test('independent sessions, evidence, review, export and Mine', {timeout:45000},
   process.chdir(dir)
   const {historyCommand:run}=await import('../lib/history-cli.js')
   const {center}=await import('../lib/center.js')
-  const url='data:text/html,'+encodeURIComponent('<button id="save">Save</button><input id="subject"><input type="password" id="pwd">')
+  const url='data:text/html,'+encodeURIComponent(`<body style="background:blue">
+    <button id="save" onclick="document.body.style.background='red'">Save</button><input id="subject">
+    <style>.mask{position:absolute;top:100px;width:80px;height:80px}</style>
+    <input class="mask" style="left:100px" type="password" id="pwd">
+    <input class="mask" style="left:200px" autocomplete="one-time-code">
+    <div class="mask" style="left:300px" data-private>Private</div>`)
   const browser=await chromium.launch({channel:'chrome'})
   let server
   t.after(async()=>{
@@ -57,6 +62,21 @@ test('independent sessions, evidence, review, export and Mine', {timeout:45000},
   await run(['run','export','order','report.html'])
   assert.doesNotMatch(await readFile('report.html','utf8'),/password-secret|do-not-log/)
   const page=await browser.newPage()
+  // Inspect the archived JPEGs themselves, including the highlighted before image.
+  const store=(await import('../lib/runs.cjs')).default.forProject(dir)
+  for(const side of ['before','after']){
+    const path=store.imagePath('order',detail.sessions[0].sid,step.screenshots[side])
+    const pixels=await page.evaluate(async data=>{
+      const image=new Image()
+      image.src='data:image/jpeg;base64,'+data
+      await image.decode()
+      const ctx=new OffscreenCanvas(image.width,image.height).getContext('2d')
+      ctx.drawImage(image,0,0)
+      return [140,240,340,440].map(x=>Array.from(ctx.getImageData(x,140,1,1).data).slice(0,3).map(n=>n>128))
+    },await readFile(path,'base64'))
+    for(const masked of pixels.slice(0,3))assert.deepEqual(masked,[true,false,true])
+    assert.deepEqual(pixels[3],side==='before'?[false,false,true]:[true,false,false])
+  }
   page.setDefaultTimeout(4500)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))

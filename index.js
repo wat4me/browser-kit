@@ -96,7 +96,7 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
     }
     return specs
   }
-  async function afterAction(cmd, popup, scan,controls=automation) {
+  async function afterAction(cmd, popup, scan,controls=automation,captureAfter) {
     const warnings=[]
     if (['open','tab-new','reload','click','dblclick','press','upload'].includes(cmd)) {
       const result=await settle(page,controls.config.mask,{popup,probe:popup?450:300})
@@ -108,6 +108,8 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
       try { await spec.waitForReady?.({page,cmd}) }
       catch { warnings.push('PLUGIN_READY_FAILED') }
     }
+    // The page is settled. Start the masked after-image alongside the readback.
+    if(typeof captureAfter==='function')captureAfter()
     const data=await scan()
     if (warnings.length) data.warnings=warnings
     return data
@@ -142,7 +144,7 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         if (cmd === 'tab-new') await activate(await context.newPage())
         await controls.clear()
         if (url) await page.goto(url, { waitUntil:'domcontentloaded', timeout:20000 }).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
-        return afterAction(cmd,null,snapshot,controls)
+        return afterAction(cmd,null,snapshot,controls,c.captureAfter)
       case 'reload':
         await controls.clear()
         await page.reload({waitUntil:'domcontentloaded',timeout:20000}).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
@@ -182,7 +184,7 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
           if (data !== undefined) return data
           if (!writes.has(cmd)) return snapshot()
           try {
-            const result=await afterAction(cmd,watch?()=>popup:null,()=>controls.scan(page,{diff:true,limit:c.limit}),controls)
+            const result=await afterAction(cmd,watch?()=>popup:null,()=>controls.scan(page,{diff:true,limit:c.limit}),controls,c.captureAfter)
             return {executed:true,...result,...(cmd==='scroll' && {scroll:event.params})}
           } catch { return {executed:true,refreshRequired:true} }
         } finally { source.off('popup',opened) }

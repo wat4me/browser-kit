@@ -31,4 +31,4 @@ npm link
 
 请妥善保管 Studio 链接。能在本机打开链接的人可以控制你的浏览器会话。
 
-[使用指南](docs/guide.zh-CN.md) · [命令速查](docs/guide.zh-CN.md#命令速查) · [JavaScript SDK](docs/guide.zh-CN.md#javascript) · [安全与隐私](SECURITY.md) · [开发计划](DEVELOPMENT.md)
+[使用指南](docs/guide.zh-CN.md) · [MCP Server](docs/guide.zh-CN.md#mcp-server) · [命令速查](docs/guide.zh-CN.md#命令速查) · [JavaScript SDK](docs/guide.zh-CN.md#javascript) · [安全与隐私](SECURITY.md) · [开发计划](DEVELOPMENT.md)
