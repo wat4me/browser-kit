@@ -4,6 +4,74 @@
 
 测试分开回答三个问题。给 Agent 看一次页面要读多少内容？页面变动后，一条命令会不会写错订单？真实 Agent 能不能完成任务？
 
+## Browser Kit MCP 与 Playwright MCP
+
+### 全量扫描和结构变化
+
+[MCP 五轮复测](baseline/mcp-structure.md) · [逐次记录](baseline/mcp-structure.json)
+
+1000 个控件的全量快照中，Browser Kit MCP 中位耗时 42.19 ms，Playwright MCP 为 31.69 ms。无变化和改名两种刷新场景的中位耗时差都小于 1 ms，Browser Kit 返回 50 和 92 Token，Playwright 返回 18672 和 18673 Token。两者均检出 5/5 次改名。默认五步表单任务中位耗时分别为 1632 和 1208 ms。
+
+以第一版增量扫描 `ed1fe0c` 为基线。不同轮次的机器负载有差异，请在同一行比较。下表为 SDK 中位毫秒数，增删场景在页面末尾交替插入和删除一个含按钮的 section。[完整数据含 P90](baseline/structure.json)
+
+| 控件数 | 全量（旧 → 新） | 末尾增删（旧 → 新） | 全量加速 | 增删加速 |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 11.90 → 9.77 | 10.90 → 7.81 | 1.22× | 1.40× |
+| 100 | 16.44 → 9.14 | 38.81 → 17.62 | 1.80× | 2.20× |
+| 500 | 55.35 → 19.50 | 79.14 → 19.67 | 2.84× | 4.02× |
+| 1000 | 136.27 → 42.73 | 122.13 → 39.75 | 3.19× | 3.07× |
+
+从仓库根目录运行以下命令。基线目录放在仓库内以共用已安装的依赖。
+
+```sh
+git worktree add --detach benchmark/results/structure-base ed1fe0c
+node benchmark/incremental.mjs benchmark/results/structure-base
+git worktree remove benchmark/results/structure-base
+```
+
+批量结果通过 JSON 传输。插入或移动时只在新增子树查找候选，移除时过滤离开文档的节点。结构变化仍需重排候选、复核唯一选择器并检查布局。列表头部插入导致的大面积位移可能增加传输量。身份属性变化、开放的 Shadow DOM 和自定义控件、隐私或弹窗选择器仍走全量路径。
+
+### 第一版增量扫描（基线 717e328）
+
+[增量扫描 MCP 复测](baseline/mcp-incremental.md) · [逐次数据](baseline/mcp-incremental.json)
+
+在 1000 个控件的页面上，Browser Kit MCP 无变化和单个按钮改名的 diff 中位耗时分别为 39.37 和 41.05 ms，输出 52 和 94 Token。Playwright MCP 重新取快照分别为 58.76 和 51.32 ms，输出 18672 和 18673 Token。两者均检出 5/5 次改名。首次全量快照仍是 Playwright MCP 更快（53.10 对 151.78 ms）。这是同轮两种工具的对照，下面的 SDK 测试单独衡量代码改动的收益。
+
+**增量扫描对照**　运行 `node benchmark/incremental.mjs <改动前的仓库目录>`。两个 SDK 会话共用同一张本地页面，交替执行，逐轮断言结构化快照完全一致。每组预热 2 次、计时 10 次，均使用 `limit: 0`。下表为中位耗时（毫秒），[完整数据含 P90](baseline/incremental.json)。
+
+| 控件数 | 全量（旧 → 新） | 无变化 diff（旧 → 新） | 单个按钮改名 diff（旧 → 新） |
+| ---: | ---: | ---: | ---: |
+| 20 | 17.87 → 17.04 | 12.91 → 9.56 | 11.45 → 8.81 |
+| 100 | 23.37 → 23.66 | 20.79 → 9.13 | 20.39 → 10.25 |
+| 500 | 112.76 → 102.30 | 77.80 → 18.72 | 81.22 → 25.64 |
+| 1000 | 181.33 → 169.61 | 301.23 → 53.94 | 191.92 → 46.15 |
+
+该夹具使用扁平控件。每帧通过 MutationObserver 跟踪变化，复用独立叶子控件的描述，仅传回更新和移除项。可见性、遮挡、位置、表单状态和页面摘要仍实时检查。外部标签、行上下文和嵌套控件会重新识别。元素增删、身份属性变化、开放的 Shadow DOM 或自定义控件、隐私及弹窗选择器会触发整帧重扫。
+
+[双击保护复测](baseline/mcp-p0.md) · [复测逐次数据](baseline/mcp-p0.json) · [截图优化前后对照](baseline/mcp-p0-paired.md) · [对照逐次数据](baseline/mcp-p0-paired.json)
+
+加入双击中途校验后，Browser Kit 在 B18 的默认模式和 CDP 模式均通过 3/3。两种模式在首击改绑后都报告结果不确定，未写入替换订单。
+
+单独比较截图优化前后的代码，两版都开启自动截图和学习。12 轮中新版有 8 轮更快，五步表单耗时中位数从 1531 ms 降到 1454 ms，p90 从 1652 ms 升到 1666 ms。小样本存在波动，尚未观察到稳定的尾延迟改善。此前的历史数据保留如下。
+
+[MCP 对照报告](baseline/mcp-comparison.md) · [逐次数据](baseline/mcp-comparison.json) · [自动截图与学习开销](baseline/mcp-overhead.md) · [开销逐次数据](baseline/mcp-overhead.json)
+
+在根目录按下方说明安装依赖后运行以下命令。
+
+```sh
+npm run bench:mcp
+npm run bench:mcp -- --overhead --repeat=8
+```
+
+要比较两个本地版本的默认截图流程，可以运行 `npm run bench:mcp -- --against ../browser-kit-previous --repeat=12`。指定目录需包含可信的旧版 `cli.js`、完整运行时代码和依赖，且支持 MCP。两版轮流先执行，每次使用相同的五步表单，临时项目和浏览器相互独立。结果保存到 `benchmark/results/mcp-paired`。
+
+两组均使用同一个 stdio 客户端、独立临时项目和常驻服务。Playwright MCP 使用 Chrome、隔离配置和 1280×720 视口。先打开空白页预热，排除进程启动和浏览器冷启动。默认分别写入 `benchmark/results/mcp` 和 `benchmark/results/mcp-overhead`，可用 `--out=目录` 覆盖。
+
+- 主对照交替运行 5 轮快照和表单用例。订单安全探针沿用下方 B16–B20 的判分规则，最多运行 3 轮。Browser Kit 的 full 对应 `browser_snapshot({"limit":0})`，仍保留 compact。变化检测使用 `{"limit":0,"diff":true}`，Playwright MCP 重新请求快照。
+- 五步任务使用相同输入框和按钮，串行执行打开、快照、填写、点击、快照。分别调用各服务自己的工具。每轮校验结果页面及独立上报的保存事件。单步耗时含 MCP 通信和服务端执行，不含测试端解析引用及分词时间。
+- 开销实验只运行 Browser Kit，轮换四种配置。8 轮中每个配置恰好各在四个执行位置出现两次。单独关闭自动截图后，任务中位数从 1728 ms 降为 1387 ms。仅关闭学习后为 1651 ms。两项都关闭后为 1329 ms。
+- 工具数组的 Token 数受工具数量、参数和描述影响。两端功能范围不同，客户端还可能延迟加载工具。统计结果不能直接换算成模型费用。下方四工具基线使用 Browser Kit CLI，和这里的 MCP 测试分开解读。
+
 ## 本机结果
 
 Windows、Node 24.11.1、Chrome 159.0.8154.112。每组 3 次。下表只选能返回全部 1,000 个带标签引用的模式，列出中位数。
@@ -31,7 +99,7 @@ Browser Kit 默认返回 85 个带标签引用，2,651 Token（678 ms）。需�
 | B19 确认延迟 1.2 秒 | 仅写入一次 | 四工具均 3/3 |
 | B20 替换 DOM 节点 | 拒绝旧引用，零写入 | 四工具均 3/3 |
 
-B18 默认模式下，四个工具每次都额外写入 PO-303（本次均在同一轮四工具基线中实测）。B19 不主动重试，无法据此推断 Agent 是否会重复提交。B20 仅模拟页面变化，没有运行真实的人工接管。
+历史基线中，B18 默认模式下四个工具每次都额外写入 PO-303。此后 Browser Kit 为默认双击加入了两次按下之间的校验。B19 不主动重试，无法据此推断 Agent 是否会重复提交。B20 仅模拟页面变化，没有运行真实的人工接管。
 
 ## 复现无模型测试
 
