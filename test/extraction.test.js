@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { launch } from '../index.js'
+import { navigateAndSettle, settle } from '../lib/runtime.js'
 import { parseCommand } from '../lib/parse.js'
 import { Lease, deleteStep } from '../lib/studio.js'
 import { mkdtempSync,readFileSync,writeFileSync,rmSync } from 'node:fs'
@@ -32,6 +33,35 @@ test('failed deletion restores exact exported bytes and leaves memory unchanged'
   assert.throws(()=>deleteStep({history,archive,traceFile},1,'t'),/archive failure/)
   assert.equal(readFileSync(traceFile,'utf8'),'{ "old":true }')
   assert.equal(history.length,1)
+})
+
+test('quiet navigation can finish early while activity preserves the mask probe',async t=>{
+  const b=await launch()
+  t.after(()=>b.close())
+  const page=b.page
+  const listeners=page.listenerCount('request')
+  await page.setContent('<button>Ready</button>')
+  const start=performance.now()
+  await settle(page,'[aria-busy=true]',{probe:3000,canFinishEarly:()=>true})
+  assert.ok(performance.now()-start<2500,'idle page waited for the long fallback')
+  await page.route('https://fixture.test/**',route=>{
+    const path=new URL(route.request().url()).pathname
+    if(path==='/data')return route.fulfill({body:'ok'})
+    const activity=path==='/request' ? 'fetch("/data")' :
+      'setTimeout(()=>document.body.className="changing",60)'
+    return route.fulfill({contentType:'text/html',body:`<button>Pending</button>
+      <script>${activity};
+      setTimeout(()=>document.body.ariaBusy='true',220)
+      setTimeout(()=>{document.body.ariaBusy='false';document.querySelector('button').textContent='Done'},420)
+      </script>`})
+  })
+  for(const path of ['request','mutation']){
+    const result=await b.send({cmd:'open',url:'https://fixture.test/'+path})
+    assert.equal(result.controls[0].label,'Done')
+    assert.equal(page.listenerCount('request'),listeners)
+  }
+  await assert.rejects(navigateAndSettle(page,'body',async()=>{throw Error('failed')},true),/failed/)
+  assert.equal(page.listenerCount('request'),listeners)
 })
 
 test('delayed loading and popup, nested scroll, crash recovery without replay',async t=>{

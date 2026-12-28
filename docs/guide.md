@@ -289,7 +289,7 @@ See the [cross-tool benchmark](../benchmark/README.md) for snapshot size, latenc
 
 `npm run benchmark` measures snapshots, diffs, clicks, and JPEG capture on synthetic pages in local Chrome. It compares initial and empty incremental payloads for a 10,000-entry timeline. Each measurement uses a warm-up and ten samples. Local load affects timings.
 
-Studio loads 150 recent entries and then uses a cursor. Step deletion or grouping refreshes the loaded range. Automatic capture can reuse a masked before image from the same page for up to 450 ms. A refresh or document change invalidates it. After images are captured afresh and queued writes finish before archiving.
+Studio loads 150 recent entries and then uses a cursor. Step deletion or grouping refreshes the loaded range. Automatic capture can reuse a masked before image from the same page for up to 450 ms. A refresh or document change invalidates it. Browser Kit takes a fresh after image and can save it while annotating the before image. The trace references only images successfully written and archived.
 
 ### Try the purchasing demo
 
@@ -362,7 +362,7 @@ Prefix each command with `browser-kit -s=demo`. Get references from the latest s
 | Trace | `trace`, `trace --md steps.md`. The latest trace remains available after a normal close. |
 | Cleanup | `close` ends the current session. Run `browser-kit close-all` separately to close all named sessions in this project. |
 
-Waits use milliseconds and accept up to 30,000. Navigation, reloads, uploads, clicks, double-clicks, and key presses check visible frames for `aria-busy`, indeterminate progress bars, and plugin `maskSelectors`. Clicks, double-clicks, and key presses watch the source for popups for about 450 ms. Other probes take roughly 300 ms. Persistent masks can extend the wait to about ten seconds and produce warnings. Use `wait-for` or `wait-loading` for later changes.
+Waits use milliseconds and accept up to 30,000. Navigation, reloads, uploads, clicks, double-clicks, and key presses check visible frames for `aria-busy`, indeterminate progress bars, and plugin `maskSelectors`. Clicks, double-clicks, and key presses watch the source for popups for about 450 ms. Other probes normally take about 300 ms. Navigation and reload can finish earlier on a fully loaded single-frame page with no plugins, no observed data requests or loading masks, and 120 ms of DOM inactivity. Persistent masks can extend the wait to about ten seconds and produce warnings. Timers may still start work after a quiet interval. Use `wait-for` or `wait-loading` to confirm a specific outcome.
 
 After a page crash, the next command attempts to create a blank tab and invalidates old references. On `PAGE_CRASHED` or `PAGE_REPLACED`, reopen the target and verify the outcome. Browser Kit never replays the action automatically.
 

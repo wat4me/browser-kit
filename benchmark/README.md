@@ -6,6 +6,63 @@
 
 ## Browser Kit MCP 与 Playwright MCP
 
+### 自适应等待和截图归档
+
+旧版对应提交 `01ed456`。两版都默认开启学习和自动截图。对照使用独立临时项目，轮换执行顺序。每个表单任务都验证保存事件恰好发生一次。
+
+**只测五步表单**　[12 轮报告](baseline/mcp-adaptive-paired.md) · [逐轮数据](baseline/mcp-adaptive-paired.json)
+
+| 耗时（ms） | 旧版 | 新版 | 新版更快 |
+| --- | ---: | ---: | ---: |
+| 打开 p50 | 482.35 | 331.66 | 12/12 |
+| 填写 p50 | 259.89 | 170.82 | 11/12 |
+| 点击 p50 | 796.88 | 764.37 | 9/12 |
+| 总计 p50 | 1650.84 | 1354.49 | 12/12 |
+| 总计 p90 | 1953.98 | 1521.70 | — |
+
+**四服务轮换，包含 1000 个控件的快照测试**　[8 轮报告](baseline/mcp-adaptive.md) · [逐轮数据](baseline/mcp-adaptive.json)
+
+| 中位耗时（ms） | 旧版 | 新版 | 新版关闭自动截图 | Playwright MCP |
+| --- | ---: | ---: | ---: | ---: |
+| 打开 | 548.63 | 393.93 | 314.57 | 164.83 |
+| 五步表单 | 1584.13 | 1588.87 | 1190.00 | 1336.17 |
+| 重复全量快照 | 65.86 | 80.88 | 76.94 | 102.45 |
+
+两组都观察到导航提速。单测表单时总耗时中位数下降 18%，四服务轮换时新版有 6 轮更快，但总耗时中位数基本持平，重复全量快照比旧版慢。不同负载下收益有差异。两项优化同时启用，不能将填写或点击的耗时变化全部归因于归档并行化。
+
+复测时在仓库根目录执行以下命令。如果已有旧版运行目录，可跳过创建和移除工作树的步骤。
+
+```sh
+git worktree add --detach benchmark/results/pre-adaptive 01ed456
+npm run bench:mcp -- --against benchmark/results/pre-adaptive --repeat=12 --out=benchmark/results/mcp-adaptive-paired
+npm run bench:mcp -- --profile --against benchmark/results/pre-adaptive --repeat=8 --out=benchmark/results/mcp-adaptive-final
+git worktree remove benchmark/results/pre-adaptive
+```
+
+### 重复全量快照和五步表单分项对照
+
+[八轮报告](baseline/mcp-profile.md) · [逐次数据](baseline/mcp-profile.json)
+
+四个常驻服务每轮轮换执行顺序，旧版取自 `fcdff17`。每个服务先打开 1000 控件页面并预热快照，再测完整输出。Browser Kit 使用 compact 和 limit=0，Playwright MCP 使用默认快照。两边都核对 1000 个带标签引用。这里衡量重复读取，首次打开页面仍需建立控件索引。
+
+| 中位耗时（ms） | 上一版 | 本版 | 本版仅关闭自动截图 | Playwright MCP |
+| --- | ---: | ---: | ---: | ---: |
+| 1000 控件全量快照 | 169.68 | 101.97 | 92.91 | 148.20 |
+| 五步表单总计 | 2236.95 | 2032.42 | 1597.67 | 1524.18 |
+| 打开 | 683.08 | 680.99 | 532.54 | 258.47 |
+| 操作前快照 | 70.56 | 46.94 | 37.03 | 17.87 |
+| 填写 | 397.22 | 324.51 | 233.41 | 90.44 |
+| 点击 | 1004.45 | 985.70 | 758.36 | 1127.95 |
+| 操作后快照 | 53.32 | 58.71 | 54.58 | 17.79 |
+
+本版完整快照复用经实时检查的控件描述，并批量传输较长的页面文本。8 轮中全量读取均快于旧版，表单有 6 轮快于旧版。表单总计按每轮五步之和取中位数，各步骤的中位数不能直接相加。仅关闭自动截图后，表单中位数下降约 435 ms，这个差值包含截图、标注、归档及其与浏览器渲染的相互影响。学习保持开启。打开页面仍有约 300 ms 的加载遮罩观察窗口，点击仍监听约 450 ms 的弹窗。机器负载和样本量会影响结果，请在同一批次内比较。
+
+```sh
+git worktree add --detach benchmark/results/pre-profile fcdff17
+npm run bench:mcp -- --profile --against benchmark/results/pre-profile --repeat=8 --out=benchmark/results/mcp-profile
+git worktree remove benchmark/results/pre-profile
+```
+
 ### 全量扫描和结构变化
 
 [MCP 五轮复测](baseline/mcp-structure.md) · [逐次记录](baseline/mcp-structure.json)

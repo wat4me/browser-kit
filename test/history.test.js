@@ -121,6 +121,16 @@ test('default auto-shots and manual screenshot archiving to Execution Center',{t
   assert.equal(autoOpen.ok,true)
   assert.equal((await named('auto',{cmd:'status'})).shots,true)
   assert.equal((await named('auto',{cmd:'click',ref:'e1'})).ok,true)
+  // A command may not complete while its annotated before image is still
+  // queued behind the after image, or before both archive links are readable.
+  const live=store.detail('auto-run').sessions[0]
+  const images=live.trace.steps.find(s=>s.action==='click').screenshots
+  assert.notEqual(images.before,images.after)
+  for(const file of [images.before,images.after]){
+    const bytes=await readFile(store.imagePath('auto-run',live.sid,file))
+    assert.equal(bytes.readUInt16BE(0),0xffd8)
+    assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9)
+  }
   await named('auto',{cmd:'close'})
   const autoDetail=store.detail('auto-run')
   const autoClick=autoDetail.sessions[0].trace.steps.find(s=>s.action==='click')

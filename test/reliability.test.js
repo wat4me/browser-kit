@@ -31,6 +31,42 @@ test('only a current masked stream capture can be reused as before evidence',asy
   assert.equal(String(await stream.capture()),'safe4')
 })
 
+test('record-only repaint signals invalidate shots and never reach a Studio viewer',{timeout:5000},async t=>{
+  const page=new EventEmitter(), viewer=new EventEmitter()
+  const producers=[],starts=[]
+  const sent=Promise.withResolvers()
+  let captures=0
+  Object.assign(page,{
+    isClosed:()=>false,url:()=>'/test',
+    context:()=>({newCDPSession:async()=>{
+      const producer=new EventEmitter()
+      producers.push(producer)
+      producer.detach=async()=>{}
+      producer.send=async (cmd,options)=>{
+        if(cmd!=='Page.startScreencast')return
+        starts.push(options)
+        producer.emit('Page.screencastFrame',{sessionId:1,data:options.maxWidth?'tiny':'full'})
+      }
+      return producer
+    }}),
+    frames:()=>[{locator:()=>({count:async()=>0})}],evaluate:async()=>true,
+    screenshot:async()=>Buffer.from('masked'+(++captures))
+  })
+  const stream=createStream(()=>page,{privateSelectors:[]})
+  t.after(()=>stream.close())
+  stream.record(true)
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(starts[0].everyNthFrame,1)
+  assert.equal(starts[0].maxWidth,64)
+  assert.equal(String(await stream.capture()),'masked1')
+  producers[0].emit('Page.screencastFrame',{sessionId:2,data:'tiny'})
+  assert.equal(String(await stream.capture(true)),'masked2')
+  Object.assign(viewer,{writeHead(){},flushHeaders(){},write(data){sent.resolve(JSON.parse(data))},end(){}})
+  stream.subscribe(viewer)
+  assert.deepEqual(await sent.promise,{data:'full',mode:'cdp'})
+  assert.equal(starts[1].maxWidth,undefined)
+})
+
 test('Studio shares masked evidence in flight, but fresh evidence never reuses a viewer frame',{timeout:5000},async t=>{
   const page=new EventEmitter(),channel=new EventEmitter(),viewer=new EventEmitter()
   const started=Promise.withResolvers(),shared=Promise.withResolvers(),sent=Promise.withResolvers()

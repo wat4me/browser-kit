@@ -7,7 +7,7 @@ import { writes, commands } from './lib/commands.js'
 import { exportTrace } from './lib/trace.js'
 import { Controls, frameFailure } from './lib/controls.js'
 import { combinePlugins } from './lib/plugins.js'
-import { settle, listTabs } from './lib/runtime.js'
+import { navigateAndSettle, settle, listTabs } from './lib/runtime.js'
 export { definePlugin, loadPlugins } from './lib/plugins.js'
 export { diagnose }
 
@@ -96,10 +96,12 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
     }
     return specs
   }
-  async function afterAction(cmd, popup, scan,controls=automation,captureAfter) {
+  async function afterAction(cmd, popup, scan,controls=automation,captureAfter,navigate) {
     const warnings=[]
     if (['open','tab-new','reload','click','dblclick','press','upload'].includes(cmd)) {
-      const result=await settle(page,controls.config.mask,{popup,probe:popup?450:300})
+      const result=navigate
+        ? await navigateAndSettle(page,controls.config.mask,navigate,!plugin.specs.length)
+        : await settle(page,controls.config.mask,{popup,probe:popup?450:300})
       if (result.page!==page) await activate(result.page)
       if (result.warning) warnings.push(result.warning)
       controls.active=await detect(page,cmd)
@@ -143,12 +145,12 @@ export function createSession(page, { recordKeys, plugins = [], headed = false, 
         tabBaseline=undefined
         if (cmd === 'tab-new') await activate(await context.newPage())
         await controls.clear()
-        if (url) await page.goto(url, { waitUntil:'domcontentloaded', timeout:20000 }).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
-        return afterAction(cmd,null,snapshot,controls,c.captureAfter)
+        return afterAction(cmd,null,snapshot,controls,c.captureAfter,
+          ()=>url && page.goto(url,{waitUntil:'domcontentloaded',timeout:20000}).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e}))
       case 'reload':
         await controls.clear()
-        await page.reload({waitUntil:'domcontentloaded',timeout:20000}).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e})
-        return afterAction(cmd,null,snapshot,controls)
+        return afterAction(cmd,null,snapshot,controls,undefined,
+          ()=>page.reload({waitUntil:'domcontentloaded',timeout:20000}).catch(e=>{if(e.name==='TimeoutError')throw Error('NAVIGATION_TIMEOUT');throw e}))
       case 'trace':
         return exportTrace(history,c)
       case 'snap':
