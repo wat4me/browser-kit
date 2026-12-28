@@ -22,7 +22,7 @@ export function render(r){
     table('快照',['服务','控件数','模式','次数','最少带标签引用','输出 Token','p50 ms','p90 ms','检测变化'],
       by(r.snapshots,['size','name','mode']).map(rows=>{
         const a=rows[0]
-        const strategy=a.visibleRefs==null?(a.name==='browser-kit'?' (diff)':' (refresh)'):''
+        const strategy=a.visibleRefs==null?(a.name.startsWith('browser-kit')?' (diff)':' (refresh)'):''
         return [a.name,a.size,a.mode+strategy,rows.length,a.visibleRefs==null?'—':Math.min(...rows.map(s=>s.visibleRefs)),
           median(rows,s=>s.tokens),ms(median(rows,s=>s.ms)),ms(quantile(rows.map(s=>s.ms),.9)),
           a.detected==null?'—':sum(rows,'detected')+'/'+rows.length]

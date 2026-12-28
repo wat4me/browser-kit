@@ -10,7 +10,8 @@ import {controls,orders,safetyCases,serve} from './fixtures.mjs'
 import {actionSignal,coverage,payload,refs,scoreSafety} from './metrics.mjs'
 import {render} from './mcp-report.mjs'
 
-const {values}=parseArgs({options:{repeat:{type:'string',default:'5'},out:{type:'string'},overhead:{type:'boolean'},against:{type:'string'}}})
+const {values}=parseArgs({options:{repeat:{type:'string',default:'5'},out:{type:'string'},overhead:{type:'boolean'},against:{type:'string'},profile:{type:'boolean'}}})
+assert.ok(!values.profile || values.against,'Use --profile with --against <checkout>')
 assert.ok(!values.against || !values.overhead,'Use --against or --overhead separately')
 const repeat=Number(values.repeat),out=resolve(values.out??(values.against?'benchmark/results/mcp-paired':values.overhead?'benchmark/results/mcp-overhead':'benchmark/results/mcp'))
 assert.ok(Number.isInteger(repeat) && repeat>=1 && repeat<=100)
@@ -151,8 +152,10 @@ async function overhead(){
   const group=[]
   if(values.against){
     group.push(await launch('browser-kit','default',values.against),await launch('browser-kit'))
+    if(values.profile)group.push(await launch('playwright-mcp'),await launch('browser-kit','no-auto-shot'))
   }else for(const profile of Object.keys(profiles))group.push(await launch('browser-kit',profile))
   for(let i=1;i<=repeat;i++){
+    if(values.profile)for(const tool of group)await snapshots(tool,i,1000)
     for(const tool of group)await flow(tool,i)
     group.push(group.shift())
     console.log('overhead',i)

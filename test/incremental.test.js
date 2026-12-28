@@ -30,6 +30,8 @@ test('diff reuses stable descriptions, sends patches and matches forced rescans'
   await page.setContent('<style>button{width:120px}</style><button id="go">Run</button><input><input type="checkbox"><input type="password"><div id="host"></div>')
   await compare()
   assert.deepEqual(stats,[false,4,4])
+  assert.equal((await compare({diff:false})).controls.length,4)
+  assert.deepEqual(stats,[true,0,0])
   await compare()
   assert.deepEqual(stats,[true,0,0])
   await page.evaluate(()=>document.querySelector('button').textContent='Save')
@@ -68,6 +70,34 @@ test('diff reuses stable descriptions, sends patches and matches forced rescans'
   assert.equal(stats[0],false)
   await actual.clear()
   await expected.clear()
+})
+
+test('warm full snapshots refresh omitted refs, form state and the text baseline',async t=>{
+  const browser=await chromium.launch({channel:'chrome'})
+  t.after(()=>browser.close())
+  const page=await browser.newPage()
+  const engine=new Controls([],combinePlugins([]))
+  const reference=new Controls([],combinePlugins([]))
+  reference.cacheable=false
+  const compare=async options=>{
+    const result=await engine.scan(page,options)
+    assert.deepEqual(result,await reference.scan(page,options))
+    return result
+  }
+  await page.setContent('<input type=checkbox>'+Array.from({length:100},(_,i)=>'<button>Item '+i+'</button>').join(''))
+  assert.equal((await compare({limit:5})).omitted,96)
+  await page.evaluate(()=>{
+    document.querySelector('input').checked=true
+    document.body.lastElementChild.textContent='Renamed'
+  })
+  const full=await compare({limit:0,compact:true})
+  assert.equal(full.controls.length,101)
+  assert.equal(full.controls[0].checked,true)
+  assert.equal(full.controls.at(-1).label,'Renamed')
+  await page.evaluate(()=>document.body.lastElementChild.remove())
+  const delta=await compare({limit:0,diff:true})
+  assert.deepEqual(delta.removed,[full.controls.at(-1).ref])
+  assert.deepEqual(delta.textChanges[0].removed,['Renamed'])
 })
 
 test('structural patches preserve ordering, selector uniqueness and record boundaries',async t=>{
